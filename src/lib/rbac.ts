@@ -134,6 +134,7 @@ export const ROLE_PERMISSIONS: Record<string, string[]> = {
     "project:stage", // docs/18 §7 — governance fields, not delivery scope
     "budget:read",
     "report:resource:others",
+    "qa_report:write", // QA plan — upload and confirm the monthly QA report
     ...MANAGE_RAID,
   ],
 

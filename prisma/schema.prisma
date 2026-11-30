@@ -101,6 +101,9 @@ model Tenant {
   statusUploads           StatusUpload[]
   assistantSessions       AssistantSession[]
   statusUploadRows        StatusUploadRow[]
+  qaReports               QaReport[]
+  qaProjectReports        QaProjectReport[]
+  qaConflicts             QaConflict[]
   ideas                   Idea[]
 
   @@map("tenant")
@@ -1107,6 +1110,8 @@ model Project {
   ideasMergedIn        Idea[]                 @relation("IdeaMergedProject")
 
   statusUploadRows       StatusUploadRow[]
+  qaProjectReports       QaProjectReport[]
+  qaConflicts            QaConflict[]
   @@unique([tenantId, code])
   @@map("project")
 }
@@ -2174,6 +2179,102 @@ model StatusUploadRow {
   @@index([tenantId, projectId])
   @@index([tenantId, ownerUserId, state])
   @@map("status_upload_row")
+}
+
+/// QA plan B1 — one monthly QA report document, as the Head of QA uploaded it. The file is kept
+/// once (base64, like status_upload); confirming writes one qa_project_report per project.
+model QaReport {
+  id             String            @id @default(uuid())
+  tenantId       String            @map("tenant_id")
+  tenant         Tenant            @relation(fields: [tenantId], references: [id])
+  month          String // YYYY-MM
+  uploadedById   String?           @map("uploaded_by_id")
+  preparedBy     String?           @map("prepared_by") // the cover page's "Prepared by"
+  asAt           String?           @map("as_at")
+  fileName       String            @map("file_name")
+  format         String // docx | xlsx | pdf | pptx
+  sizeBytes      Int               @map("size_bytes")
+  sha256         String
+  fileData       String            @map("file_data")
+  extractor      String            @default("rules") // rules | lumi
+  extractorRunId String?           @map("extractor_run_id")
+  status         String            @default("previewed") // previewed | confirmed
+  confirmedAt    DateTime?         @map("confirmed_at")
+  confirmedById  String?           @map("confirmed_by_id")
+  createdAt      DateTime          @default(now()) @map("created_at")
+  updatedAt      DateTime          @updatedAt @map("updated_at")
+  projects       QaProjectReport[]
+
+  @@index([tenantId, month])
+  @@index([tenantId, status, createdAt])
+  @@map("qa_report")
+}
+
+/// QA's confirmed view of one project for one month, as the QA report's project page has it
+/// (src/server/qa-report/parse.ts). A newer confirmed report replaces it (the audit log keeps
+/// what it said before).
+model QaProjectReport {
+  id           String       @id @default(uuid())
+  tenantId     String       @map("tenant_id")
+  tenant       Tenant       @relation(fields: [tenantId], references: [id])
+  qaReportId   String       @map("qa_report_id")
+  qaReport     QaReport     @relation(fields: [qaReportId], references: [id], onDelete: Cascade)
+  projectId    String       @map("project_id")
+  project      Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  month        String // YYYY-MM
+  description  String       @default("")
+  qaRag        String?      @map("qa_rag") // Green | Amber | Red; null = not rated ("[TBC]")
+  qaRagRaw     String       @default("") @map("qa_rag_raw")
+  dimensions   Json         @default("[]") @db.JsonB // [{ name: Scope|Schedule|Quality|Stakeholders, raw, rag }]
+  environments Json         @default("[]") @db.JsonB // [{ name: SIT|UAT|PROD|…, value }]
+  issues       Json         @default("{}") @db.JsonB // { total, raisedText, open, openText, severities }
+  coverage     Json         @default("{}") @db.JsonB // { label, pct, detail }
+  blocked      Json         @default("{}") @db.JsonB // { count, detail }
+  areas        Json         @default("[]") @db.JsonB // [{ area, lastMonth, thisMonth }]
+  areasNote    String       @default("") @map("areas_note")
+  focusNext    String       @default("") @map("focus_next")
+  achievements Json         @default("[]") @db.JsonB
+  risks        Json         @default("[]") @db.JsonB
+  plan         Json         @default("[]") @db.JsonB
+  createdAt    DateTime     @default(now()) @map("created_at")
+  updatedAt    DateTime     @updatedAt @map("updated_at")
+  conflicts    QaConflict[]
+
+  @@unique([tenantId, projectId, month])
+  @@index([tenantId, month])
+  @@map("qa_project_report")
+}
+
+/// Where QA's monthly report and the PM's weekly reports disagree. Flagged, never overwritten:
+/// the PM explains or agrees; the Head or Head of QA closes it.
+model QaConflict {
+  id                String          @id @default(uuid())
+  tenantId          String          @map("tenant_id")
+  tenant            Tenant          @relation(fields: [tenantId], references: [id])
+  qaProjectReportId String          @map("qa_project_report_id")
+  qaProjectReport   QaProjectReport @relation(fields: [qaProjectReportId], references: [id], onDelete: Cascade)
+  projectId         String          @map("project_id")
+  project           Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  month             String
+  kind              String // rag | schedule | environment | critical_issues
+  qaValue           String          @map("qa_value")
+  pmValue           String          @map("pm_value")
+  detail            String          @default("")
+  state             String          @default("open") // open | explained | agreed | closed
+  pmResponse        String?         @map("pm_response")
+  respondedById     String?         @map("responded_by_id")
+  respondedAt       DateTime?       @map("responded_at")
+  closedById        String?         @map("closed_by_id")
+  closedAt          DateTime?       @map("closed_at")
+  closeNote         String?         @map("close_note")
+  nudgedAt          DateTime?       @map("nudged_at")
+  createdAt         DateTime        @default(now()) @map("created_at")
+  updatedAt         DateTime        @updatedAt @map("updated_at")
+
+  @@unique([qaProjectReportId, kind])
+  @@index([tenantId, state, month])
+  @@index([tenantId, projectId])
+  @@map("qa_conflict")
 }
 
 /**
