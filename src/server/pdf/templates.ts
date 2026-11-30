@@ -338,6 +338,7 @@ export function renderTable(d: TableReportData, opts: RenderOptions = {}): Rende
       ],
     },
     status: { title: "Summary", items: tableStatusItems(d) },
+    panelsOneRow: true,
     // Designer, 12 Nov 2026: the table follows the panels directly (no "Rows (N)" heading; the
     // Summary panel already gives the row count).
     sections: [d.rows.length ? `<section class="sec">${wide ? `<div style="font-size:9px">${grid}</div>` : grid}</section>` : section("Rows", 0, null)],

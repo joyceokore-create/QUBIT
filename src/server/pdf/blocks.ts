@@ -140,7 +140,7 @@ export const infoColumns = (n: number): number => Math.min(3, Math.max(1, Math.c
 /** Two grey panels side by side, each a grid of label-over-value cells (designer, 30 Nov 2026 —
  * the key/value list ran long and left a wide empty gap): information in up to three columns on
  * the left, the status counts or words in two rows on the right. */
-export function summaryPanels(info: { title: string; rows: [string, Cell][] }, status: { title: string; items: StatusItem[] }): string {
+export function summaryPanels(info: { title: string; rows: [string, Cell][] }, status: { title: string; items: StatusItem[] }, opts: { oneRow?: boolean } = {}): string {
   const rows = info.rows.map(([k, v]) => `<div class="kvi"><span class="k">${esc(toTitleCase(k))}</span><span class="v">${cell(v)}</span></div>`).join("");
   const items = status.items
     .map((s) => {
@@ -148,8 +148,12 @@ export function summaryPanels(info: { title: string; rows: [string, Cell][] }, s
       return `<div class="kvi"><span class="k">${esc(toTitleCase(s.label))}</span><span class="v">${v}</span></div>`;
     })
     .join("");
-  const grid = (n: number) => `class="kvg" style="grid-template-columns:repeat(${n},minmax(0,1fr))"`;
-  return `<div class="panels"><div class="panel"><div class="panel-t">${esc(toTitleCase(info.title))}</div><div ${grid(infoColumns(info.rows.length))}>${rows}</div></div><div class="panel"><div class="panel-t">${esc(toTitleCase(status.title))}</div><div ${grid(statusColumns(status.items.length))}>${items}</div></div></div>`;
+  // oneRow (custom reports, designer 30 Nov 2026): every value on one line in each card, the
+  // information card only as wide as it needs and the summary taking the rest (CSS: .one-row).
+  const grid = (n: number) => (opts.oneRow ? `class="kvg"` : `class="kvg" style="grid-template-columns:repeat(${n},minmax(0,1fr))"`);
+  const infoCols = infoColumns(info.rows.length);
+  const statusCols = statusColumns(status.items.length);
+  return `<div class="panels${opts.oneRow ? " one-row" : ""}"><div class="panel"><div class="panel-t">${esc(toTitleCase(info.title))}</div><div ${grid(infoCols)}>${rows}</div></div><div class="panel"><div class="panel-t">${esc(toTitleCase(status.title))}</div><div ${grid(statusCols)}>${items}</div></div></div>`;
 }
 
 /** "Name (N)" + body, or a grey "None" box when the section is empty. `count: null` is a
@@ -236,6 +240,8 @@ export interface LabReport {
   ragKey?: { notRated?: boolean } | null;
   info: { title: string; rows: [string, Cell][] };
   status: { title: string; items: StatusItem[] };
+  /** Lay the summary panels out on one line each (custom reports). */
+  panelsOneRow?: boolean;
   /** Pre-rendered section() blocks, in order. */
   sections: string[];
   /** Left footer line, before "As of …". */
@@ -251,7 +257,7 @@ export function labReport(r: LabReport): { html: string; spec: RenderPdfOptions 
     details(r.generatedAt, r.timeZone),
     r.ragKey ? ragKey(r.ragKey.notRated) : "",
     r.attention ? notice(r.attention, r.brandColor) : "",
-    summaryPanels(r.info, r.status),
+    summaryPanels(r.info, r.status, { oneRow: r.panelsOneRow }),
     ...r.sections,
   ].join("");
   return { html: labDocument(r.docTitle, r.orientation, body), spec: printSpec(r.orientation, footer(r.source, r.generatedAt, r.timeZone)) };

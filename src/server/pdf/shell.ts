@@ -102,6 +102,14 @@ const css = (orientation: Orientation) => `
   .kvi { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
   .kvi .k { font-size: 9.5px; color: ${INK.muted}; }
   .kvi .v { font-size: 11px; font-weight: 600; color: ${INK.text}; overflow-wrap: anywhere; }
+  /* One-row panels: the information card sizes to its content (up to half the width), the
+     summary takes the rest; tighter padding and gaps so each card's values fit on one line. */
+  .panels.one-row { display: flex; }
+  .panels.one-row .panel { padding: 8px 12px; }
+  .panels.one-row .panel:first-child { flex: 0 1 auto; max-width: 50%; }
+  .panels.one-row .panel:last-child { flex: 1 1 0; }
+  .panels.one-row .kvg { column-gap: 14px; }
+  .panels.one-row .kvg { grid-auto-flow: column; grid-auto-columns: max-content; }
 
   .sec { break-inside: auto; }
   .sec-t { font-size: 11.5px; font-weight: 700; margin: 0 0 5px; break-after: avoid; }
