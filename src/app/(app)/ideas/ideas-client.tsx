@@ -9,6 +9,7 @@ import { AdminFormDialog } from "@/components/admin/admin-form-dialog";
 import { useAdminMutation } from "@/components/admin/use-admin-mutation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SelectField } from "@/components/ui/select-field";
 import { Field, FIELD_INPUT, FIELD_TEXTAREA } from "@/components/ui/drawer";
 import { useFieldErrors } from "@/components/forms/use-field-errors";
 import { MergeIdeaFormSchema, NewIdeaFormSchema, ParkIdeaFormSchema } from "@/lib/idea-schema";
@@ -376,14 +377,12 @@ export function NewIdeaDialog({
         <Input {...fe.bind("expectedValue")} value={value} onChange={(e) => setValue(e.target.value)} placeholder="For example: Retain 200+ merchants; fee upside" />
       </Field>
       <Field label="Portfolio It Might Belong To" htmlFor={fe.idOf("suggestedPortfolioId")} error={fe.errors.suggestedPortfolioId} hint="Your suggestion, not a decision — triage confirms it.">
-        <select {...fe.bind("suggestedPortfolioId")} value={portfolioId} onChange={(e) => setPortfolioId(e.target.value)} className={FIELD_INPUT}>
-          <option value="">No suggestion</option>
-          {portfolios.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}
-            </option>
-          ))}
-        </select>
+        <SelectField
+          {...fe.bind("suggestedPortfolioId")}
+          value={portfolioId}
+          onValueChange={setPortfolioId}
+          options={[{ value: "", label: "No suggestion" }, ...portfolios.map((p) => ({ value: p.id, label: p.name }))]}
+        />
       </Field>
     </AdminFormDialog>
   );
