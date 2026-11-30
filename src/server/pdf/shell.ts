@@ -130,7 +130,7 @@ const css = (orientation: Orientation) => `
      ≥ 5:1 (lighter ambers/greens fall under 4.5:1). */
   /* Designer, 30 Nov 2026: status as a solid pill (RAG_FILL colour, white bold capitals) inside
      the cell, with "computed" in grey beneath when the PM hasn't confirmed. */
-  .t .rag { display: inline-block; padding: 2px 9px; border-radius: 999px; color: #fff; font-size: 9px; font-weight: 700; letter-spacing: .04em; line-height: 1.45; white-space: nowrap; }
+  .t .rag { display: inline-block; padding: 2px 9px; border-radius: 999px; color: #fff; font-size: 10px; font-weight: 700; letter-spacing: .04em; line-height: 1.45; white-space: nowrap; }
   .t .ragw { display: inline-flex; flex-direction: column; align-items: center; }
   .t .rsub { display: block; margin-top: 2px; font-size: 10px; font-weight: 500; color: ${INK.muted}; }
   ${(Object.keys(RAG_FILL) as Tone[]).map((t) => `.t .rag-${t} { background: ${RAG_FILL[t]}; }`).join("\n  ")}
