@@ -361,7 +361,8 @@ chevron column (`RowOpenHead` / `RowOpenCell`, `components/list/row-open.tsx`). 
 
 **Report PDFs (30 Nov 2026).** Header (logo │ title + subtitle) over a 2px rule in the tenant's
 brand colour; then a grey details line, "Date: 30 November 2026 · Classification: Internal and
-Confidential" (no separate confidentiality notice); then, on RAG reports, the RAG key in QUBIT's
+Confidential" (no separate confidentiality notice; the classification also leads the footer on
+every page); then, on RAG reports, the RAG key in QUBIT's
 meanings — Green (on track) · Amber (at risk) · Red (off track), grey Not rated only when a row is
 unrated; attention notices (Draft, Needs a decision) after that. Summary panels are
 label-over-value grids (information up to 3 columns, status in two rows; custom reports put each
