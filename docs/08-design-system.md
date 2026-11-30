@@ -39,9 +39,13 @@ as inline CSS variables on a wrapper element; everything else references the var
 
 ## Typography
 
-- **Body:** Inter (300–700). Base size 13px, line-height 1.5.
-- **Display/headings:** Syne (600–800), tight letter-spacing (e.g. `-0.5px`).
-- Load via `next/font/google`.
+- **One typeface for everything:** Inter (300–800) for headings, body, numbers and codes,
+  in every tenant and on pre-auth pages. Base size 13px, line-height 1.5.
+- Numbers and codes (`font-mono`, `font-data`) use Inter's tabular digits so columns align.
+- Self-hosted from `src/app/fonts` via `next/font/local` and exposed as `--font-app`
+  (`src/app/layout.tsx`); never `next/font/google` (it broke the production Docker build).
+- To change the app's typeface, replace the font file and the `src` in `layout.tsx`; all font
+  tokens in `globals.css` resolve through `--font-app`.
 
 ## Status → colour mapping
 
