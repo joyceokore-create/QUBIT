@@ -14,6 +14,9 @@ import "./globals.css";
 // font-sans/-mono/-heading/-data) resolves to it, so switching the app to another face is
 // this block only: drop the new .woff2 in ./fonts and point `src` at it (e.g. Plus Jakarta
 // Sans, weights 400–800). Numbers stay aligned via tabular figures (globals.css).
+// Spare faces kept in ./fonts but NOT loaded (only the file named in `src` is served):
+// jakarta-400-800 (Plus Jakarta Sans), archivo-500-800, instrument-sans-400-700,
+// plex-mono-400/500/600 (IBM Plex Mono).
 const appFont = localFont({
   variable: "--font-app",
   src: [{ path: "./fonts/inter-300-800.woff2", weight: "300 800", style: "normal" }],
