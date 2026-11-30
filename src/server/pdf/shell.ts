@@ -126,6 +126,9 @@ const css = (orientation: Orientation) => `
   .t td.rag { color: #fff; font-weight: 700; font-size: 9.5px; letter-spacing: .04em; text-align: center; vertical-align: middle; border-bottom-color: #fff; }
   .t td.rag .rsub { display: block; font-size: 8.5px; font-weight: 500; letter-spacing: 0; opacity: .88; }
   ${(Object.keys(TONE) as Tone[]).map((t) => `.t td.rag-${t} { background: ${TONE[t]}; }`).join("\n  ")}
+  /* Status pills in data tables (statusCell): full-colour fill, white bold word. */
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; color: #fff; font-size: 9px; font-weight: 700; line-height: 1.45; white-space: nowrap; }
+  ${(Object.keys(TONE) as Tone[]).map((t) => `.pill-${t} { background: ${TONE[t]}; }`).join("\n  ")}
   .t .nil { color: ${INK.faint}; }
   thead { display: table-header-group; }
   tr { break-inside: avoid; page-break-inside: avoid; }

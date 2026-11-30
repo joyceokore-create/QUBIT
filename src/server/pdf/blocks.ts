@@ -81,20 +81,33 @@ export function toneWord(word: string, tone: Tone): RawHtml {
   return raw(`<span class="st tone-${tone}">${esc(word)}</span>`);
 }
 
-/** Enum words that are statuses get their marker; anything else stays plain text. Used by the
- * data table, whose columns are only known at run time. */
+/** A status pill: the word in white bold on a full-colour rounded fill (designer, 30 Nov 2026).
+ * TONE fills keep white text at ≥ 5:1. */
+export function pill(word: string, tone: Tone): RawHtml {
+  return raw(`<span class="pill pill-${tone}">${esc(word)}</span>`);
+}
+
+/** Enum words that are statuses become pills in the docs/08 status colours (On track green,
+ * At risk amber, Off track / Overdue red, Planning blue; finished states green, stopped or
+ * not-started grey); anything else stays plain text. Used by the data table, whose columns are
+ * only known at run time. */
 export function statusCell(value: string): Cell {
-  if (healthKey(value)) return health(value);
+  const k = healthKey(value);
+  if (k) return pill(healthWord(value), HEALTH_TONE[k]);
   switch (value) {
     case "Completed":
     case "Done":
-      return statusMarker("done", value);
+      return pill(value, "ok");
+    case "Planning":
+      return pill("Planning", "info");
     case "InProgress":
-      return statusMarker("progress", "In progress");
+      return pill("In progress", "info");
     case "Blocked":
-      return statusMarker("warn", "Blocked");
+      return pill("Blocked", "warn");
     case "NotStarted":
-      return statusMarker("todo", "Not started");
+      return pill("Not started", "muted");
+    case "Cancelled":
+      return pill("Cancelled", "muted");
     default:
       return value;
   }
