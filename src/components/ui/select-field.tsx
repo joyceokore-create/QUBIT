@@ -63,7 +63,12 @@ export function SelectField({
   "aria-labelledby"?: string;
 }) {
   const items = options.map((o) => ({ value: toInner(o.value), label: o.label }));
-  const known = options.some((o) => o.value === value);
+  // A disabled "" option ("Choose a reason") is a prompt, not a value: while it's current the
+  // field holds no selection (so `required` blocks submit, as the native one did) and shows
+  // the prompt as its placeholder.
+  const prompt = options.find((o) => o.value === "" && o.disabled);
+  const known = options.some((o) => o.value === value) && !(prompt && value === "");
+  const shownPlaceholder = placeholder ?? (prompt && typeof prompt.label === "string" ? prompt.label : undefined);
   return (
     <Select
       items={items}
@@ -86,7 +91,7 @@ export function SelectField({
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledBy}
       >
-        <SelectValue placeholder={placeholder} />
+        <SelectValue placeholder={shownPlaceholder} />
       </SelectTrigger>
       <SelectContent>
         {options.map((o) => (
