@@ -1,6 +1,6 @@
 import { QUBIT_LOGO_SVG } from "@/server/pdf/brand";
 import { esc, footerTemplate, labDocument, printSpec, safeColor, stamp, TONE, zoneLabel, type Orientation, type Tone } from "@/server/pdf/shell";
-import { healthKey, healthWord, type HealthKey } from "@/lib/status-words";
+import { healthKey, healthWord, statusBadge, type HealthKey } from "@/lib/status-words";
 import { toTitleCase } from "@/lib/title-case";
 import type { RenderPdfOptions } from "@/server/pdf/render";
 
@@ -87,30 +87,12 @@ export function pill(word: string, tone: Tone): RawHtml {
   return raw(`<span class="pill pill-${tone}">${esc(word)}</span>`);
 }
 
-/** Enum words that are statuses become pills in the docs/08 status colours (On track green,
- * At risk amber, Off track / Overdue red, Planning blue; finished states green, stopped or
- * not-started grey); anything else stays plain text. Used by the data table, whose columns are
- * only known at run time. */
+/** Enum words that are statuses become pills in the docs/08 status colours (statusBadge in
+ * lib/status-words, shared with the in-app preview); anything else stays plain text. Used by
+ * the data table, whose columns are only known at run time. */
 export function statusCell(value: string): Cell {
-  const k = healthKey(value);
-  if (k) return pill(healthWord(value), HEALTH_TONE[k]);
-  switch (value) {
-    case "Completed":
-    case "Done":
-      return pill(value, "ok");
-    case "Planning":
-      return pill("Planning", "info");
-    case "InProgress":
-      return pill("In progress", "info");
-    case "Blocked":
-      return pill("Blocked", "warn");
-    case "NotStarted":
-      return pill("Not started", "muted");
-    case "Cancelled":
-      return pill("Cancelled", "muted");
-    default:
-      return value;
-  }
+  const b = statusBadge(value);
+  return b ? pill(b.word, b.tone) : value;
 }
 
 // ── Blocks ─────────────────────────────────────────────────────────────────────────────
