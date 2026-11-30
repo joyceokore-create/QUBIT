@@ -126,10 +126,10 @@ export function TeamFormDialog({ users, teamId, trigger, open: openProp, onOpenC
         <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
           {error && <Banner tone="bad">{error}</Banner>}
           <Field label="Name" htmlFor={fe.idOf("name")} error={fe.errors.name}>
-            <Input {...fe.bind("name")} required value={name} onChange={(e) => setName(e.target.value)} />
+            <Input placeholder="e.g. Payments Squad" {...fe.bind("name")} required value={name} onChange={(e) => setName(e.target.value)} />
           </Field>
           <Field label="Description" htmlFor={fe.idOf("description")} error={fe.errors.description}>
-            <Input {...fe.bind("description")} value={description} onChange={(e) => setDescription(e.target.value)} />
+            <Input placeholder="What this team works on" {...fe.bind("description")} value={description} onChange={(e) => setDescription(e.target.value)} />
           </Field>
           <div className="flex flex-col gap-1.5">
             <span className="text-sm font-medium text-ink-2">Team Lead</span>

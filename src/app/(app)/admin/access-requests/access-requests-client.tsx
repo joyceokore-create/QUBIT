@@ -12,7 +12,7 @@ import { AR_TAB_LABEL, AR_TAB_STATUS, AR_TABS, agoLabel, daysOld, requestChip, t
 import { formatDate } from "@/lib/dates";
 import { REQUESTABLE_ROLES, requestedRoleLabel } from "@/lib/access-request-schema";
 import type { PageInfo } from "@/lib/list-state";
-import { COMPACT, THEAD, TROW } from "@/lib/surface";
+import { COMPACT, THEAD, TROW, TROW_HOVER } from "@/lib/surface";
 import { cn } from "@/lib/utils";
 
 // UX5 (L1–L5) + UX fidelity F1. The server pages and searches (page.tsx); this renders the
@@ -84,7 +84,7 @@ export function AccessRequestsClient({
                 const days = daysOld(r.createdAt, now, timeZone);
                 const chip = requestChip(r.status, days, r.requestedRole);
                 return (
-                  <tr key={r.id} className={cn(TROW, "transition-colors hover:[&>td]:bg-[var(--ds-surface2)]")}>
+                  <tr key={r.id} className={cn(TROW, TROW_HOVER)}>
                     <td className="max-w-[300px]">
                       <span className="block truncate font-semibold text-[var(--ds-ink)]">{r.fullName}</span>
                       <span className="block truncate text-[12px] text-[var(--ds-ink3)]">{r.email}</span>

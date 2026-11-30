@@ -7,6 +7,8 @@ import { PageHeader } from "@/components/list/page-header";
 import { SearchField } from "@/components/list/list-toolbar";
 import { ListEmpty, TableFooter } from "@/components/list/table-footer";
 import { Panel } from "@/components/ui/panel";
+import { Chip } from "@/components/ui/status-pill";
+import { statusBadge } from "@/lib/status-words";
 import { formatDate } from "@/lib/dates";
 import { matchesSearch, paginate, parseSize, type PageSize } from "@/lib/list-state";
 import { toTitleCase } from "@/lib/title-case";
@@ -63,6 +65,13 @@ function formatCell(value: string | number | boolean | null, type: string, timeZ
     return Number.isNaN(d.getTime()) ? String(value) : formatDate(d, timeZone);
   }
   return String(value);
+}
+
+/** A preview cell: the Status column shows a soft status chip (coloured word on its wash, the
+ * same mapping the PDF fills solid); everything else is formatted text. */
+function PreviewCell({ value, type, colKey, timeZone }: { value: string | number | boolean | null; type: string; colKey: string; timeZone?: string }) {
+  const badge = type === "enum" && colKey === "status" && value !== null && value !== "" ? statusBadge(String(value)) : null;
+  return badge ? <Chip tone={badge.tone}>{badge.word}</Chip> : <>{formatCell(value, type, timeZone)}</>;
 }
 
 /** A checklist row (`.ck li`): green check when on, grey circle when off. */
@@ -326,7 +335,7 @@ export function CustomReportBuilder({
                           className={cn("max-w-[36ch] truncate text-[var(--ds-ink2)]", ci === 0 && "font-semibold text-[var(--ds-ink)]")}
                           title={row[c.key] === null ? undefined : String(row[c.key])}
                         >
-                          {formatCell(row[c.key], c.type, timeZone)}
+                          <PreviewCell value={row[c.key]} type={c.type} colKey={c.key} timeZone={timeZone} />
                         </td>
                       ))}
                     </tr>

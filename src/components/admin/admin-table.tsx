@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { CARD, THEAD, TROW } from "@/lib/surface";
+import { CARD, THEAD, TROW, TROW_HOVER } from "@/lib/surface";
 import { cn } from "@/lib/utils";
 
 /**
@@ -64,7 +64,7 @@ export function AdminTable<T>({
             </thead>
             <tbody>
               {rows.map((row) => (
-                <tr key={getRowKey(row)} className={cn(TROW, "transition-colors hover:[&>td]:bg-[var(--ds-surface2)]")}>
+                <tr key={getRowKey(row)} className={cn(TROW, TROW_HOVER)}>
                   {columns.map((c, i) => (
                     <td key={c.key} className={cn("min-w-0", c.align === "end" && "text-right", i === 0 ? "text-[var(--ds-ink)]" : "text-[var(--ds-ink2)]")}>
                       {c.render(row)}

@@ -18,7 +18,7 @@
      (defined in :root, repointed per [data-tenant] below) so tenants can swap faces
      at runtime. `inline` keeps these as var() references, not baked values. */
   --font-sans: var(--font-body);
-  --font-mono: var(--font-plex);
+  --font-mono: var(--font-num);
   --font-heading: var(--font-display);
   --font-data: var(--font-num);
 
@@ -237,12 +237,12 @@
 :root {
   color-scheme: light;
 
-  /* Font indirection (theme-independent). Defaults = QUBIT product faces; the
-     [data-tenant] blocks below repoint these per tenant. @theme's --font-sans/
-     -heading/-data resolve through them. */
-  --font-display: var(--font-archivo);
-  --font-body: var(--font-instrument);
-  --font-num: var(--font-plex);
+  /* Font indirection (theme-independent). One app typeface everywhere: all three
+     point at --font-app (layout.tsx), so changing the face is a one-file change there.
+     @theme's --font-sans/-mono/-heading/-data resolve through them. */
+  --font-display: var(--font-app);
+  --font-body: var(--font-app);
+  --font-num: var(--font-app);
 
   /* Product & tenant brand (per theme). --brand defaults to the product green
      (the product default); the (app) layout overrides it per-tenant with a theme-aware var
@@ -776,13 +776,6 @@
    which the inline style would win over).
    ══════════════════════════════════════════════════════════════════════════ */
 
-/* ── Per-tenant fonts (theme-independent) ── */
-[data-tenant="riverbank"] {
-  --font-display: var(--font-inter);
-  --font-body: var(--font-inter);
-  --font-num: var(--font-inter);
-}
-
 /* ══ RIVERBANK — full Style Guide v1.0 re-skin (white / charcoal / red) ══ */
 [data-tenant="riverbank"] {
   --rbrand: #ed1c24;            /* → --brand (primary fill) */
@@ -967,3 +960,10 @@ input, textarea, [contenteditable="true"] { caret-color: var(--brand); }
    white; any other tenant's brand is darkened to 60% so white text stays above 4.5:1. */
 :root { --brief-bg: color-mix(in oklab, var(--brand) 60%, black); --brief-ink: #ffffff; }
 [data-tenant="riverbank"] { --brief-bg: #a3161c; }
+
+/* One typeface (--font-app): figures (font-data) keep aligned columns with Inter's tabular
+   digits. Codes (font-mono) don't — Inter's tabular figures also widen the hyphen, so
+   "RBS-09" read "RBS - 09". */
+.font-data {
+  font-variant-numeric: tabular-nums;
+}

@@ -4,7 +4,17 @@ import * as React from "react"
 import { Select as SelectPrimitive } from "@base-ui/react/select"
 
 import { cn } from "@/lib/utils"
+import { FIELD_FOCUS, FIELD_INVALID } from "@/lib/surface"
 import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "lucide-react"
+
+/*
+ * Design spec v2 dropdown (designer, 30 Nov 2026): the trigger is a text field (same height,
+ * border, radius, focus and invalid states as FIELD_INPUT) with the chevron inset from the right
+ * edge; the popup is the filter-chip menu (list-toolbar.tsx): white card, 12px radius, hairline
+ * ring, menu shadow, opening below the field; rows highlight grey + bold ink, the chosen row is
+ * a brand wash + bold brand ink with a check. `size="sm"` is the compact 28px control for
+ * toolbars and table footers. Forms usually want `SelectField` (select-field.tsx).
+ */
 
 const Select = SelectPrimitive.Root
 
@@ -41,17 +51,24 @@ function SelectTrigger({
       data-slot="select-trigger"
       data-size={size}
       className={cn(
-        "flex w-fit items-center justify-between gap-1.5 rounded-lg border border-input bg-transparent py-2 pr-2.5 pl-3 text-sm whitespace-nowrap transition-colors outline-none select-none focus-visible:border-[var(--ds-ink)] focus-visible:ring-1 focus-visible:ring-[var(--ds-ink)] disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-[var(--ds-bad)] aria-invalid:focus-visible:border-[var(--ds-bad)] aria-invalid:focus-visible:ring-[var(--ds-bad)] data-placeholder:text-muted-foreground data-[size=default]:h-9 data-[size=sm]:h-7 data-[size=sm]:rounded-[min(var(--radius-md),10px)] *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 dark:bg-input/30 dark:hover:bg-input/50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "group/select-trigger flex w-full min-w-0 items-center justify-between gap-2 rounded-[var(--ds-radius-control)] border border-[var(--ds-line)] bg-[var(--ds-card)] pr-[11px] pl-[11px] text-left text-[13px] whitespace-nowrap text-[var(--ds-ink)] transition-colors select-none",
+        FIELD_FOCUS,
+        FIELD_INVALID,
+        "data-popup-open:border-[var(--ds-ink)] data-popup-open:ring-1 data-popup-open:ring-[var(--ds-ink)] aria-invalid:data-popup-open:border-[var(--ds-bad)] aria-invalid:data-popup-open:ring-[var(--ds-bad)]",
+        "disabled:cursor-not-allowed disabled:opacity-50 data-placeholder:text-[var(--ds-placeholder)]",
+        "data-[size=default]:h-[var(--ds-control-h)] data-[size=sm]:h-[var(--ds-control-h-compact)] data-[size=sm]:gap-1.5 data-[size=sm]:pr-2 data-[size=sm]:pl-2.5 data-[size=sm]:text-[12px] data-[size=sm]:font-semibold",
+        "*:data-[slot=select-value]:min-w-0 *:data-[slot=select-value]:truncate [&_svg]:pointer-events-none [&_svg]:shrink-0",
         className
       )}
       {...props}
     >
       {children}
-      <SelectPrimitive.Icon
-        render={
-          <ChevronDownIcon className="pointer-events-none size-4 text-muted-foreground" />
-        }
-      />
+      <SelectPrimitive.Icon className="flex flex-none">
+        <ChevronDownIcon
+          aria-hidden
+          className="pointer-events-none size-3.5 text-[var(--ds-ink3)] transition-transform group-data-popup-open/select-trigger:rotate-180 group-data-[size=sm]/select-trigger:size-3"
+        />
+      </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
   )
 }
@@ -60,10 +77,10 @@ function SelectContent({
   className,
   children,
   side = "bottom",
-  sideOffset = 4,
-  align = "center",
+  sideOffset = 6,
+  align = "start",
   alignOffset = 0,
-  alignItemWithTrigger = true,
+  alignItemWithTrigger = false,
   ...props
 }: SelectPrimitive.Popup.Props &
   Pick<
@@ -83,7 +100,7 @@ function SelectContent({
         <SelectPrimitive.Popup
           data-slot="select-content"
           data-align-trigger={alignItemWithTrigger}
-          className={cn("relative isolate z-50 max-h-(--available-height) w-(--anchor-width) min-w-36 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-xl bg-popover p-1 text-popover-foreground shadow-lg ring-1 ring-foreground/10 outline-none duration-100 data-[align-trigger=true]:animate-none data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95", className )}
+          className={cn("relative isolate z-50 max-h-[min(var(--available-height),320px)] min-w-(--anchor-width) max-w-[min(420px,calc(100vw-24px))] origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-[12px] bg-[var(--ds-card)] p-1.5 text-[var(--ds-ink)] shadow-[var(--ds-shadow-menu)] ring-1 ring-[var(--ds-line)] outline-none duration-100data-[align-trigger=true]:animate-none data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95", className )}
           {...props}
         >
           <SelectScrollUpButton />
@@ -117,20 +134,20 @@ function SelectItem({
     <SelectPrimitive.Item
       data-slot="select-item"
       className={cn(
-        "relative flex w-full cursor-default items-center gap-1.5 rounded-md py-1.5 pr-8 pl-2 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
+        "relative flex w-full cursor-default items-center gap-1.5 rounded-[8px] py-[7px] pr-8 pl-[9px] text-[12.5px] text-[var(--ds-ink)] outline-hidden select-none data-highlighted:bg-[var(--ds-surface2)] data-highlighted:font-semibold data-[selected]:bg-[var(--ds-brand-wash)] data-[selected]:font-semibold data-[selected]:text-[var(--ds-brand-ink)] data-[selected]:data-highlighted:bg-[var(--ds-brand-wash)] data-[selected]:data-highlighted:text-[var(--ds-brand-ink)] data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
         className
       )}
       {...props}
     >
-      <SelectPrimitive.ItemText className="flex flex-1 shrink-0 gap-2 whitespace-nowrap">
+      <SelectPrimitive.ItemText className="flex min-w-0 flex-1 gap-2 break-words">
         {children}
       </SelectPrimitive.ItemText>
       <SelectPrimitive.ItemIndicator
         render={
-          <span className="pointer-events-none absolute right-2 flex size-4 items-center justify-center" />
+          <span className="pointer-events-none absolute right-2 flex size-4 items-center justify-center text-[var(--ds-brand-ink)]" />
         }
       >
-        <CheckIcon className="pointer-events-none" />
+        <CheckIcon className="pointer-events-none size-3.5" />
       </SelectPrimitive.ItemIndicator>
     </SelectPrimitive.Item>
   )

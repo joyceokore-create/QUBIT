@@ -12,6 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { SelectField } from "@/components/ui/select-field";
 import {
   Dialog,
   DialogContent,
@@ -82,33 +83,11 @@ export function EditIssueDialog({ issue, users, open, onOpenChange }: EditIssueD
           <div className="flex gap-3">
             <div className="flex flex-1 flex-col gap-1.5">
               <span className="text-sm font-medium text-ink-2">Status</span>
-              <Select value={status} onValueChange={(v) => setStatus(v ?? status)}>
-                <SelectTrigger className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {ISSUE_STATUSES.map((s) => (
-                    <SelectItem key={s} value={s}>
-                      {s}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <SelectField value={status} onValueChange={setStatus} options={ISSUE_STATUSES.map((s) => ({ value: s, label: s }))} />
             </div>
             <div className="flex flex-1 flex-col gap-1.5">
               <span className="text-sm font-medium text-ink-2">Severity</span>
-              <Select value={severity} onValueChange={(v) => setSeverity(v ?? severity)}>
-                <SelectTrigger className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {SEVERITY_ORDER.map((s) => (
-                    <SelectItem key={s} value={s}>
-                      {s}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <SelectField value={severity} onValueChange={setSeverity} options={SEVERITY_ORDER.map((s) => ({ value: s, label: s }))} />
             </div>
           </div>
 

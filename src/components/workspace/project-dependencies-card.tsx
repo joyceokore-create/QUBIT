@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { DependencyFormSchema } from "@/lib/workspace-schema";
 import { readApiError } from "@/lib/form-errors";
 import { FieldError } from "@/components/ui/drawer";
+import { SelectField } from "@/components/ui/select-field";
 import { useFieldErrors } from "@/components/forms/use-field-errors";
 import Link from "next/link";
 import { Plus, X } from "lucide-react";
@@ -142,20 +143,14 @@ export function ProjectDependenciesCard({
 
       {adding && (
         <div className="flex flex-col gap-1.5 rounded-[8px] border border-[var(--w08)] p-2">
-          <select
+          <SelectField
             {...fe.bind("dependsOnProjectId")}
             aria-label="Project this one waits on"
             value={pick}
-            onChange={(e) => setPick(e.target.value)}
-            className={`h-8 w-full rounded-lg border border-input bg-background px-2 text-xs ${FIELD_INVALID}`}
-          >
-            <option value="">— waits on which project? —</option>
-            {candidates.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.code} · {p.name}
-              </option>
-            ))}
-          </select>
+            onValueChange={setPick}
+            size="sm"
+            options={[{ value: "", label: "Pick the project it waits on" }, ...candidates.map((p) => ({ value: p.id, label: `${p.code} · ${p.name}` }))]}
+          />
           {fe.errors.dependsOnProjectId && <FieldError id={`${fe.idOf("dependsOnProjectId")}-error`}>{fe.errors.dependsOnProjectId}</FieldError>}
           <input
             {...fe.bind("note")}

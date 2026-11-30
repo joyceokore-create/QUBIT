@@ -379,10 +379,10 @@ function CustomRoleSection({ view }: { view: RoleView }) {
       {!deactivated && (
         <>
           <Field label="Name" htmlFor={renameFe.idOf("name")} error={renameFe.errors.name} hint="Renaming updates everyone who holds this role.">
-            <input {...renameFe.bind("name")} className={FIELD_INPUT} value={name} onChange={(e) => setName(e.target.value)} />
+            <input placeholder="e.g. Delivery Lead" {...renameFe.bind("name")} className={FIELD_INPUT} value={name} onChange={(e) => setName(e.target.value)} />
           </Field>
           <Field label="Description (Optional)" htmlFor={renameFe.idOf("description")} error={renameFe.errors.description}>
-            <input {...renameFe.bind("description")} className={FIELD_INPUT} value={description} onChange={(e) => setDescription(e.target.value)} />
+            <input placeholder="What this role is for" {...renameFe.bind("description")} className={FIELD_INPUT} value={description} onChange={(e) => setDescription(e.target.value)} />
           </Field>
           <div className="flex justify-end">
             <button
@@ -459,10 +459,10 @@ function NewRoleDrawer({ open, onClose, catalogue }: { open: boolean; onClose: (
       >
         {error && <Banner tone="bad">{error}</Banner>}
         <Field label="Name" htmlFor={fe.idOf("name")} error={fe.errors.name}>
-          <input {...fe.bind("name")} className={FIELD_INPUT} value={name} onChange={(e) => setName(e.target.value)} placeholder="For example, Finance Reviewer" />
+          <input {...fe.bind("name")} className={FIELD_INPUT} value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Finance Reviewer" />
         </Field>
         <Field label="Description (Optional)" htmlFor={fe.idOf("description")} error={fe.errors.description}>
-          <input {...fe.bind("description")} className={FIELD_INPUT} value={description} onChange={(e) => setDescription(e.target.value)} />
+          <input placeholder="What this role is for" {...fe.bind("description")} className={FIELD_INPUT} value={description} onChange={(e) => setDescription(e.target.value)} />
         </Field>
         <PermissionPicker catalogue={catalogue} selected={selected} onChange={setSelected} />
       </DrawerFrame>

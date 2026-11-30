@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
+import { RowOpenCell, RowOpenHead } from "@/components/list/row-open";
 import { usePanel } from "@/components/panels/panel-context";
 import { Chip, HealthPill, StagePill } from "@/components/ui/status-pill";
 import { TextButton } from "@/components/ui/text-link";
@@ -15,7 +16,7 @@ import { LifecycleCards } from "@/components/portfolios/lifecycle-cards";
 import { NewIdeaDialog } from "@/app/(app)/ideas/ideas-client";
 import { matchesSearch, paginate } from "@/lib/list-state";
 import { HEALTH_LABEL, HEALTH_ORDER } from "@/lib/project-gate-view";
-import { FOCUS, PRIMARY, SECONDARY, TAB, TAB_ACTIVE, TAB_COUNT, TABS_ROW, THEAD, TROW } from "@/lib/surface";
+import { FOCUS, PRIMARY, SECONDARY, TAB, TAB_ACTIVE, TAB_COUNT, TABS_ROW, THEAD, TROW, TROW_HOVER } from "@/lib/surface";
 import { formatDayMonth } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import {
@@ -214,6 +215,7 @@ export function PortfoliosClient({
                 <th scope="col">Health</th>
                 <th scope="col">Next Step</th>
                 <th scope="col">In Stage</th>
+                <RowOpenHead />
               </tr>
             </thead>
             <tbody>
@@ -223,7 +225,7 @@ export function PortfoliosClient({
                 const ideaHref = `/ideas?q=${encodeURIComponent(r.name)}`;
                 const open = () => (r.kind === "project" ? openProject(r.id) : router.push(ideaHref));
                 return (
-                  <tr key={`${r.kind}:${r.id}`} onClick={open} className={`${TROW} cursor-pointer hover:[&>td]:bg-[var(--ds-surface2)]`}>
+                  <tr key={`${r.kind}:${r.id}`} onClick={open} className={`${TROW} ${TROW_HOVER} cursor-pointer`}>
                     <td className="max-w-[300px]">
                       {r.kind === "project" ? (
                         <button
@@ -257,6 +259,7 @@ export function PortfoliosClient({
                         {stuck && <Chip tone="warn">Stuck</Chip>}
                       </span>
                     </td>
+                    <RowOpenCell />
                   </tr>
                 );
               })}

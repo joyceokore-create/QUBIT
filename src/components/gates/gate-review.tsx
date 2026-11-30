@@ -287,7 +287,7 @@ export function GateReviewBody({ target, onClose, onDone, onBack, timeZone }: { 
             value={note}
             onChange={(e) => setNote(e.target.value)}
             rows={3}
-            placeholder={testing ? "For example: return until the session drop is fixed; the SMS issue can go live as a known issue." : "For example: approve once the branches confirm hardware, by Wednesday 17:00."}
+            placeholder={testing ? "e.g. return until the session drop is fixed; the SMS issue can go live as a known issue." : "e.g. approve once the branches confirm hardware, by Wednesday 17:00."}
             className={FIELD_TEXTAREA}
           />
         </Field>

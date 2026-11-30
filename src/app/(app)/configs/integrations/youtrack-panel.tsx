@@ -10,6 +10,7 @@ import { useFieldErrors } from "@/components/forms/use-field-errors";
 import { readApiError } from "@/lib/form-errors";
 import { YoutrackConnectFormSchema, YoutrackReplaceTokenSchema } from "@/lib/youtrack-schema";
 import { CARD, CARD_BG, FIELD_INVALID, PRIMARY, QUIET, SECONDARY } from "@/lib/surface";
+import { SelectField } from "@/components/ui/select-field";
 
 /**
  * Configs › Integrations › YouTrack — the redesigned module. One instance + one token per
@@ -229,13 +230,13 @@ function ConnectScreen({ status, onConnected }: { status: StatusJson; onConnecte
 
           <div className="mt-5 flex flex-col gap-1.5">
             <label htmlFor={fe.idOf("baseUrl")} className={LABEL}>Instance URL</label>
-            <input {...fe.bind("baseUrl")} className={INPUT} value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} placeholder="https://your-org.youtrack.cloud" autoComplete="off" />
+            <input {...fe.bind("baseUrl")} className={INPUT} value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} placeholder="Paste the YouTrack address" autoComplete="off" />
             {fe.errors.baseUrl ? <FieldError id={`${fe.idOf("baseUrl")}-error`}>{fe.errors.baseUrl}</FieldError> : <p className={HINT}>HTTPS only. The host must end in .youtrack.cloud or be on the allowlist your platform admin keeps.</p>}
           </div>
 
           <div className="mt-4 flex flex-col gap-1.5">
             <label htmlFor={fe.idOf("token")} className={LABEL}>Permanent Token</label>
-            <input {...fe.bind("token")} type="password" className={INPUT} value={token} onChange={(e) => setToken(e.target.value)} placeholder="perm:… (read-only is enough)" autoComplete="off" />
+            <input {...fe.bind("token")} type="password" className={INPUT} value={token} onChange={(e) => setToken(e.target.value)} placeholder="Paste the permanent token (read-only is enough)" autoComplete="off" />
             {fe.errors.token ? <FieldError id={`${fe.idOf("token")}-error`}>{fe.errors.token}</FieldError> : <p className={HINT}>Encrypted when saved. After that QUBIT shows only the last 4 characters. To change it, replace it.</p>}
           </div>
 
@@ -568,21 +569,17 @@ function ProjectsTab({ rows, ytProjects, counts, connectedUser, refresh }: { row
                   <div className="truncate text-[13.5px] font-semibold text-[var(--qink)]">{r.name}</div>
                 </div>
                 <div className="min-w-0">
-                  <select
-                    className={`${INPUT} h-9`}
-                    style={dirty ? { borderColor: "var(--brand)", borderStyle: "dashed" } : undefined}
+                  <SelectField
+                    className={dirty ? "border-dashed border-[var(--brand)]" : undefined}
                     value={e.ytKey ?? ""}
-                    onChange={(ev) => setKey(r, ev.target.value || null)}
+                    onValueChange={(v) => setKey(r, v || null)}
                     aria-label={`YouTrack project for ${r.code}`}
-                  >
-                    <option value="">Choose a YouTrack project</option>
-                    {e.ytKey && !ytProjects.some((p) => p.shortName === e.ytKey) && <option value={e.ytKey}>{e.ytKey} · (not visible to this token)</option>}
-                    {ytProjects.map((p) => (
-                      <option key={p.shortName} value={p.shortName} disabled={usedKeys.has(p.shortName) && e.ytKey !== p.shortName}>
-                        {p.shortName} · {p.name}
-                      </option>
-                    ))}
-                  </select>
+                    options={[
+                      { value: "", label: "Choose a YouTrack project" },
+                      ...(e.ytKey && !ytProjects.some((p) => p.shortName === e.ytKey) ? [{ value: e.ytKey, label: `${e.ytKey} · (not visible to this token)` }] : []),
+                      ...ytProjects.map((p) => ({ value: p.shortName, label: `${p.shortName} · ${p.name}`, disabled: usedKeys.has(p.shortName) && e.ytKey !== p.shortName })),
+                    ]}
+                  />
                   {!e.ytKey && r.suggestion && (
                     <div className="mt-2 flex items-center gap-2 text-[12px] text-[var(--ink3)]">
                       <span>Suggested from the project {r.suggestion.reason}</span>
@@ -648,10 +645,8 @@ function StatusMappingTab({ status, refresh }: { status: StatusJson; refresh: ()
         {states.map((s) => (
           <label key={s} className="flex items-center justify-between gap-3 rounded-[8px] border border-[var(--hair)] px-3 py-2">
             <code className="font-mono text-[12.5px] text-[var(--ink2)]">{s}</code>
-            <select className={`${INPUT} h-8 w-[160px]`} value={map[s] ?? ""} onChange={(e) => setMap((m) => ({ ...m, [s]: e.target.value }))} aria-label={`QUBIT status for ${s}`}>
-              <option value="">Not mapped</option>
-              {TASK_STATUSES.map((t) => <option key={t} value={t}>{TASK_STATUS_LABEL[t]}</option>)}
-            </select>
+            <SelectField size="sm" className="w-[160px]" value={map[s] ?? ""} onValueChange={(v) => setMap((m) => ({ ...m, [s]: v }))} aria-label={`QUBIT status for ${s}`}
+              options={[{ value: "", label: "Not mapped" }, ...TASK_STATUSES.map((t) => ({ value: t, label: TASK_STATUS_LABEL[t] }))]} />
           </label>
         ))}
       </div>
@@ -695,9 +690,8 @@ function SyncSettingsTab({ status, refresh }: { status: StatusJson; refresh: () 
         <dt className="text-[var(--ink3)]">Direction</dt><dd className="font-semibold text-[var(--qink)]">YouTrack → QUBIT only</dd>
         <dt className="text-[var(--ink3)]">How often</dt>
         <dd>
-          <select className={`${INPUT} h-9 w-[260px]`} value={interval} onChange={(e) => setInterval_(e.target.value)} aria-label="Sync interval">
-            {[5, 15, 30, 60, 180, 360, 720, 1440].map((m) => <option key={m} value={m}>Every {m < 60 ? `${m} minutes` : `${m / 60} hour${m / 60 === 1 ? "" : "s"}`}, only changed issues</option>)}
-          </select>
+          <SelectField className="w-[260px]" value={interval} onValueChange={setInterval_} aria-label="Sync interval"
+            options={[5, 15, 30, 60, 180, 360, 720, 1440].map((m) => ({ value: String(m), label: `Every ${m < 60 ? `${m} minutes` : `${m / 60} hour${m / 60 === 1 ? "" : "s"}`}, only changed issues` }))} />
         </dd>
         <dt className="text-[var(--ink3)]">First import</dt>
         <dd className="flex items-center gap-2">

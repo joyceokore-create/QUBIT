@@ -9,7 +9,8 @@ import { AdminFormDialog } from "@/components/admin/admin-form-dialog";
 import { useAdminMutation } from "@/components/admin/use-admin-mutation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Field, FIELD_INPUT, FIELD_TEXTAREA } from "@/components/ui/drawer";
+import { SelectField } from "@/components/ui/select-field";
+import { Field, FIELD_TEXTAREA } from "@/components/ui/drawer";
 import { useFieldErrors } from "@/components/forms/use-field-errors";
 import { MergeIdeaFormSchema, NewIdeaFormSchema, ParkIdeaFormSchema } from "@/lib/idea-schema";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -20,7 +21,7 @@ import { useListUrl } from "@/components/list/use-list-url";
 import { matchesSearch, paginate } from "@/lib/list-state";
 import { matchesSubmitted, SUBMITTED_BUCKETS, SUBMITTED_LABEL } from "@/lib/list-buckets";
 import { formatDate } from "@/lib/dates";
-import { THEAD, TROW } from "@/lib/surface";
+import { THEAD, TROW, TROW_HOVER } from "@/lib/surface";
 import { cn } from "@/lib/utils";
 
 /**
@@ -219,7 +220,7 @@ export function IdeasClient({
               {rows.map((idea) => {
                 const open = idea.status === "New" || idea.status === "Reviewing";
                 return (
-                  <tr key={idea.id} className={cn(TROW, "align-top transition-colors hover:[&>td]:bg-[var(--ds-surface2)] [&>td]:align-top")}>
+                  <tr key={idea.id} className={cn(TROW, TROW_HOVER, "align-top [&>td]:align-top")}>
                     <td className="max-w-[420px]">
                       <span className="flex items-baseline gap-2">
                         <span className="min-w-0 font-semibold text-[var(--ds-ink)]">{idea.title}</span>
@@ -357,10 +358,10 @@ export function NewIdeaDialog({
       className="sm:max-w-[520px]"
     >
       <Field label="Title" htmlFor={fe.idOf("title")} error={fe.errors.title}>
-        <Input {...fe.bind("title")} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="For example: Instant merchant settlement" />
+        <Input {...fe.bind("title")} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Instant merchant settlement" />
       </Field>
       <Field label="Sponsor" htmlFor={fe.idOf("sponsor")} error={fe.errors.sponsor}>
-        <Input {...fe.bind("sponsor")} value={sponsor} onChange={(e) => setSponsor(e.target.value)} placeholder="For example: Head of Merchant Banking" />
+        <Input {...fe.bind("sponsor")} value={sponsor} onChange={(e) => setSponsor(e.target.value)} placeholder="e.g. Head of Merchant Banking" />
       </Field>
       <Field label="Problem It Solves" htmlFor={fe.idOf("problem")} error={fe.errors.problem}>
         <textarea
@@ -368,22 +369,20 @@ export function NewIdeaDialog({
           rows={4}
           value={problem}
           onChange={(e) => setProblem(e.target.value)}
-          placeholder="For example: Merchants wait T+1 for settlement; competitors offer instant."
+          placeholder="e.g. Merchants wait T+1 for settlement; competitors offer instant."
           className={FIELD_TEXTAREA}
         />
       </Field>
       <Field label="Expected Value (Optional)" htmlFor={fe.idOf("expectedValue")} error={fe.errors.expectedValue}>
-        <Input {...fe.bind("expectedValue")} value={value} onChange={(e) => setValue(e.target.value)} placeholder="For example: Retain 200+ merchants; fee upside" />
+        <Input {...fe.bind("expectedValue")} value={value} onChange={(e) => setValue(e.target.value)} placeholder="e.g. Retain 200+ merchants; fee upside" />
       </Field>
       <Field label="Portfolio It Might Belong To" htmlFor={fe.idOf("suggestedPortfolioId")} error={fe.errors.suggestedPortfolioId} hint="Your suggestion, not a decision — triage confirms it.">
-        <select {...fe.bind("suggestedPortfolioId")} value={portfolioId} onChange={(e) => setPortfolioId(e.target.value)} className={FIELD_INPUT}>
-          <option value="">No suggestion</option>
-          {portfolios.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}
-            </option>
-          ))}
-        </select>
+        <SelectField
+          {...fe.bind("suggestedPortfolioId")}
+          value={portfolioId}
+          onValueChange={setPortfolioId}
+          options={[{ value: "", label: "No suggestion" }, ...portfolios.map((p) => ({ value: p.id, label: p.name }))]}
+        />
       </Field>
     </AdminFormDialog>
   );
@@ -459,20 +458,13 @@ function TriageDialog({
             rows={3}
             value={reason}
             onChange={(e) => setReason(e.target.value)}
-            placeholder="For example: Good idea, wrong quarter — revisit after the FAL migration."
+            placeholder="e.g. Good idea, wrong quarter — revisit after the FAL migration."
             className={FIELD_TEXTAREA}
           />
         </Field>
       ) : (
         <Field label="Fold Into Which Project?" htmlFor={mergeFe.idOf("projectId")} error={mergeFe.errors.projectId}>
-          <select {...mergeFe.bind("projectId")} value={target} onChange={(e) => setTarget(e.target.value)} className={FIELD_INPUT}>
-            <option value="">Choose a project…</option>
-            {projects.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.code} — {p.name}
-              </option>
-            ))}
-          </select>
+          <SelectField {...mergeFe.bind("projectId")} value={target} onValueChange={setTarget} options={[{ value: "", label: "Choose a project…" }, ...projects.map((p) => ({ value: p.id, label: `${p.code} — ${p.name}` }))]} />
         </Field>
       )}
     </AdminFormDialog>

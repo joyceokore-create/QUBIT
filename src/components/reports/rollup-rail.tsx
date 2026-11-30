@@ -191,7 +191,7 @@ export function RollupRail({
             </>
           ) : (
             <>
-              <textarea
+              <textarea placeholder="What the executive should know this week"
                 {...fe.bind("narrative")}
                 rows={narrative.includes("\n") ? 7 : 3}
                 maxLength={1000}

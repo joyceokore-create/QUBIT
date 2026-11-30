@@ -6,6 +6,7 @@ import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import { Drawer, DrawerFooter, DrawerFrame, DrawerHeader, Field, FIELD_INPUT } from "@/components/ui/drawer";
 import { Banner } from "@/components/ui/panel";
+import { SelectField } from "@/components/ui/select-field";
 import { useFieldErrors } from "@/components/forms/use-field-errors";
 import { readApiError } from "@/lib/form-errors";
 import { NewIssueFormSchema } from "@/lib/issue-schema";
@@ -79,36 +80,16 @@ export function NewIssueButton({ projects, users }: { projects: { id: string; co
         >
           {error && <Banner tone="bad">{error}</Banner>}
           <Field label="Title" htmlFor={fe.idOf("title")} error={fe.errors.title}>
-            <input {...fe.bind("title")} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="For example: duplicate SMS on sign-up" className={FIELD_INPUT} />
+            <input {...fe.bind("title")} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. duplicate SMS on sign-up" className={FIELD_INPUT} />
           </Field>
           <Field label="Project">
-            <select value={projectId} onChange={(e) => setProjectId(e.target.value)} className={FIELD_INPUT}>
-              <option value="">No project</option>
-              {projects.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
+            <SelectField value={projectId} onValueChange={setProjectId} options={[{ value: "", label: "No project" }, ...projects.map((p) => ({ value: p.id, label: p.name }))]} />
           </Field>
           <Field label="Severity">
-            <select value={severity} onChange={(e) => setSeverity(e.target.value)} className={FIELD_INPUT}>
-              {SEVERITY_ORDER.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
+            <SelectField value={severity} onValueChange={setSeverity} options={SEVERITY_ORDER.map((s) => ({ value: s, label: s }))} />
           </Field>
           <Field label="Owner (Optional)" hint="Leave empty to show it as Unassigned.">
-            <select value={ownerId} onChange={(e) => setOwnerId(e.target.value)} className={FIELD_INPUT}>
-              <option value="">Unassigned</option>
-              {users.map((u) => (
-                <option key={u.id} value={u.id}>
-                  {u.name}
-                </option>
-              ))}
-            </select>
+            <SelectField value={ownerId} onValueChange={setOwnerId} options={[{ value: "", label: "Unassigned" }, ...users.map((u) => ({ value: u.id, label: u.name }))]} />
           </Field>
         </DrawerFrame>
       </Drawer>

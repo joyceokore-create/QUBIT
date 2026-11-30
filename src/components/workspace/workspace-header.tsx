@@ -38,6 +38,7 @@ export function WorkspaceHeader({
   onInstance,
   selectedLabel,
   onTeam,
+  canPdf = true,
 }: {
   data: ProjectPanelJson;
   /** The one status chip: this week's overall status, or the selected market's. */
@@ -55,6 +56,9 @@ export function WorkspaceHeader({
   /** The selected market / instance, named in the meta line. */
   selectedLabel: string | null;
   onTeam: () => void;
+  /** False when the server has no PDF renderer: Export opens the print view in a new tab
+   * instead of downloading an error (the same rule as the roll-up's Download PDF / Print view). */
+  canPdf?: boolean;
 }) {
   const router = useRouter();
   const { openQWith } = useQ();
@@ -102,6 +106,15 @@ export function WorkspaceHeader({
       actions={
         <>
           {data.canEdit && <EditProjectDialog project={data} onUpdated={() => router.refresh()} />}
+          {!data.isMember && <RequestToJoinButton projectId={data.id} />}
+          {marketOptions.length > 0 && <FilterSelect label="Market" allLabel="All markets" value={market} options={marketOptions} onChange={onMarket} />}
+          {instanceOptions.length > 0 && <FilterSelect label="Instance" allLabel="The product" value={instance} options={instanceOptions} onChange={onInstance} />}
+          {data.canSetUp && (
+            <Link href="/reports/update?upload=1" className={SECONDARY}>
+              <Upload className="size-3.5" aria-hidden /> Upload Status Report
+            </Link>
+          )}
+          {/* Designer, 30 Nov 2026: the overflow menu is always last, after the filters. */}
           <DropdownMenu>
             <DropdownMenuTrigger aria-label="More project actions" className={cn(SECONDARY, "w-[var(--ds-control-h)] px-0")}>
               <MoreHorizontal className="size-4" aria-hidden />
@@ -111,9 +124,18 @@ export function WorkspaceHeader({
                 <QubitLogo square={4} gap={1} radius={1} color="var(--ds-brand)" />
                 Ask Q About This Project
               </DropdownMenuItem>
-              <DropdownMenuItem className={MENU_ITEM} render={<a href={`/api/reports/export?template=auto&project=${data.id}`} download />}>
+              <DropdownMenuItem
+                className={MENU_ITEM}
+                render={
+                  canPdf ? (
+                    <a href={`/api/reports/export?template=auto&project=${data.id}`} download />
+                  ) : (
+                    <a href={`/api/reports/export?template=auto&project=${data.id}&format=html`} target="_blank" rel="noreferrer" />
+                  )
+                }
+              >
                 <FileDown aria-hidden />
-                Export PDF
+                {canPdf ? "Export PDF" : "Print View"}
               </DropdownMenuItem>
               <DropdownMenuItem className={MENU_ITEM} onClick={onTeam}>
                 <Users aria-hidden />
@@ -121,14 +143,6 @@ export function WorkspaceHeader({
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-          {!data.isMember && <RequestToJoinButton projectId={data.id} />}
-          {marketOptions.length > 0 && <FilterSelect label="Market" allLabel="All markets" value={market} options={marketOptions} onChange={onMarket} />}
-          {instanceOptions.length > 0 && <FilterSelect label="Instance" allLabel="The product" value={instance} options={instanceOptions} onChange={onInstance} />}
-          {data.canSetUp && (
-            <Link href="/reports/update?upload=1" className={SECONDARY}>
-              <Upload className="size-3.5" aria-hidden /> Upload Status Report
-            </Link>
-          )}
         </>
       }
     />

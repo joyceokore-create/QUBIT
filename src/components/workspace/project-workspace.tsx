@@ -76,6 +76,7 @@ export function ProjectWorkspace({
   initialTab,
   focusTaskId = null,
   initialLens = null,
+  canPdf = true,
 }: {
   data: ProjectPanelJson;
   /** Tier 3 — the Delivery tab's gates per market, shaped on the server. */
@@ -86,6 +87,8 @@ export function ProjectWorkspace({
   initialTab?: string;
   focusTaskId?: string | null;
   initialLens?: "all" | "dev" | "qa" | "impl" | null;
+  /** The server can render PDFs; otherwise Export opens the print view (as the roll-up does). */
+  canPdf?: boolean;
 }) {
   const [tab, setTab] = useState<Tab>(() => resolveTab(initialTab) ?? (focusTaskId ? "Board" : "This week"));
   // Deep links while ALREADY on the page (the board's "Connect under Team →", a bell link
@@ -163,6 +166,7 @@ export function ProjectWorkspace({
           onInstance={(v) => pickNamed(v || null)}
           selectedLabel={[selectedInstance?.name, selected ? `${selected.flag ? `${selected.flag} ` : ""}${selected.name}` : null].filter(Boolean).join(" in ") || null}
           onTeam={() => setTab("Team")}
+          canPdf={canPdf}
         />
       </div>
 

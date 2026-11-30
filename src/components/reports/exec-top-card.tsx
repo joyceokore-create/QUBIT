@@ -44,37 +44,41 @@ export function ExecTopCard({
 
   const date = approved?.approvedAt ? <LocalTime iso={approved.approvedAt} format="date" /> : null;
   return (
-    <section aria-labelledby="exec-top" className="flex flex-col gap-2.5">
-      <div className="flex flex-wrap justify-end gap-2">
-        <button type="button" aria-pressed={subscribed} onClick={() => void toggle()} disabled={busy} className={SECONDARY} title={subscribed ? "Click to stop the Friday email" : undefined}>
-          {subscribed ? <Check className="size-3.5 text-[var(--ds-ok-text)]" aria-hidden /> : <Mail className="size-3.5" aria-hidden />}
-          {subscribed ? "Emailing You Weekly" : "Email Me Weekly"}
-        </button>
-        {approved && (
-          <>
-            <a href={`/api/reports/export?template=digest&week=${isoWeek}${pdfAvailable ? "" : "&format=html"}`} {...(pdfAvailable ? { download: true } : { target: "_blank", rel: "noreferrer" })} className={SECONDARY}>
-              <FileText className="size-3.5" aria-hidden /> {pdfAvailable ? "Export PDF" : "Print View"}
-            </a>
-            <a href={`/api/rollup/export?week=${isoWeek}`} download className={SECONDARY}>
-              <Download className="size-3.5" aria-hidden /> Export CSV
-            </a>
-          </>
-        )}
-      </div>
-      <Banner tone={approved ? "info" : "warn"}>
-        <span id="exec-top">
-          {approved ? (
+    <section aria-labelledby="exec-top" className="flex flex-col gap-1.5">
+      {/* Designer, 30 Nov 2026: the week's banner and its actions share one row (actions on the
+          right, both centred) instead of the buttons floating on a row of their own. */}
+      <div className="flex flex-wrap items-center gap-2.5">
+        <Banner tone={approved ? "info" : "warn"} className="min-w-[280px] flex-1 items-center">
+          <span id="exec-top">
+            {approved ? (
+              <>
+                <b>Signed by the Head</b>
+                {date && <> · {date}</>} · {inCount.in} of {inCount.total} updates in{approved.narrative ? <> · “{approved.narrative}”</> : null}
+              </>
+            ) : (
+              <>
+                <b>Week {n} isn&apos;t signed yet.</b> The Head hasn&apos;t approved this week&apos;s roll-up · {inCount.in} of {inCount.total} updates in.
+              </>
+            )}
+          </span>
+        </Banner>
+        <div className="flex flex-none flex-wrap gap-2">
+          <button type="button" aria-pressed={subscribed} onClick={() => void toggle()} disabled={busy} className={SECONDARY} title={subscribed ? "Click to stop the Friday email" : undefined}>
+            {subscribed ? <Check className="size-3.5 text-[var(--ds-ok-text)]" aria-hidden /> : <Mail className="size-3.5" aria-hidden />}
+            {subscribed ? "Emailing You Weekly" : "Email Me Weekly"}
+          </button>
+          {approved && (
             <>
-              <b>Signed by the Head</b>
-              {date && <> · {date}</>} · {inCount.in} of {inCount.total} updates in{approved.narrative ? <> · “{approved.narrative}”</> : null}
-            </>
-          ) : (
-            <>
-              <b>Week {n} isn&apos;t signed yet.</b> The Head hasn&apos;t approved this week&apos;s roll-up · {inCount.in} of {inCount.total} updates in.
+              <a href={`/api/reports/export?template=digest&week=${isoWeek}${pdfAvailable ? "" : "&format=html"}`} {...(pdfAvailable ? { download: true } : { target: "_blank", rel: "noreferrer" })} className={SECONDARY}>
+                <FileText className="size-3.5" aria-hidden /> {pdfAvailable ? "Export PDF" : "Print View"}
+              </a>
+              <a href={`/api/rollup/export?week=${isoWeek}`} download className={SECONDARY}>
+                <Download className="size-3.5" aria-hidden /> Export CSV
+              </a>
             </>
           )}
-        </span>
-      </Banner>
+        </div>
+      </div>
       {!emailEnabled && <p className="text-[12px] text-[var(--ds-ink3)]">Email is off for this deployment, so the weekly report arrives as an in-app notice.</p>}
       {error && (
         <p role="alert" className="text-[12px] font-semibold text-[var(--ds-bad-text)]">

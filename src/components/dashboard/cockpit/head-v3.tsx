@@ -4,6 +4,7 @@ import { useState } from "react";
 import "./pm-v3.css";
 import { Ic, RagChipV3, RagBarV3, Gate, RAG_LABEL } from "./pm-v3";
 import { usePublishSections } from "./section-nav";
+import { SelectField } from "@/components/ui/select-field";
 
 // Head view — markup ported 1:1 from the approved artifact's renderHead().
 
@@ -260,10 +261,7 @@ export function HeadV3(props: HeadV3Props) {
                 <h2>Stage-gate tracker</h2>
                 <div className="sort">
                   <label htmlFor="pmFilter" style={{ marginRight: 2 }}>PM</label>
-                  <select id="pmFilter" style={{ padding: "3px 26px 3px 8px", fontSize: 12 }} value={headPm} onChange={(e) => setHeadPm(e.target.value)}>
-                    <option value="">All</option>
-                    {props.pms.map((pm) => <option key={pm.id} value={pm.id}>{pm.name}</option>)}
-                  </select>
+                  <SelectField id="pmFilter" size="sm" className="w-auto" value={headPm} onValueChange={setHeadPm} options={[{ value: "", label: "All" }, ...props.pms.map((pm) => ({ value: pm.id, label: pm.name }))]} />
                   <span style={{ marginLeft: 10 }}>Sort</span>
                   <button type="button" aria-pressed={headSort === "rag"} onClick={() => setHeadSort("rag")}>RAG, red first</button>
                   <button type="button" aria-pressed={headSort === "date"} onClick={() => setHeadSort("date")}>Target date</button>

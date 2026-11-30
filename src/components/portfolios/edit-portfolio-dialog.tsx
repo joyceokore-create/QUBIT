@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 import { Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SelectField } from "@/components/ui/select-field";
 import { Field, FieldError } from "@/components/ui/drawer";
 import { Banner } from "@/components/ui/panel";
 import { useFieldErrors } from "@/components/forms/use-field-errors";
@@ -28,8 +29,6 @@ import {
 
 const CATEGORIES = ["Approved", "Exploring", "Shelved"] as const;
 const VIEW_KINDS = ["Pipeline", "Rollout"] as const;
-
-const SELECT_CLS = "h-9 w-full rounded-lg border border-input bg-background px-3 text-sm";
 
 export interface EditablePortfolio {
   id: string;
@@ -107,11 +106,11 @@ export function EditPortfolioDialog({
         <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
           {error && <Banner tone="bad">{error}</Banner>}
           <Field label="Name" htmlFor={fe.idOf("name")} error={fe.errors.name}>
-            <Input {...fe.bind("name")} required value={name} onChange={(e) => setName(e.target.value)} />
+            <Input placeholder="e.g. Digital Channels" {...fe.bind("name")} required value={name} onChange={(e) => setName(e.target.value)} />
           </Field>
 
           <Field label="Description" htmlFor={fe.idOf("description")} error={fe.errors.description}>
-            <Input {...fe.bind("description")} value={description} onChange={(e) => setDescription(e.target.value)} />
+            <Input placeholder="What this portfolio covers" {...fe.bind("description")} value={description} onChange={(e) => setDescription(e.target.value)} />
           </Field>
 
           <div className="flex gap-3">
@@ -119,35 +118,13 @@ export function EditPortfolioDialog({
               <label htmlFor="edit-portfolio-category" className="text-sm font-medium text-ink-2">
                 Category
               </label>
-              <select
-                id="edit-portfolio-category"
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className={SELECT_CLS}
-              >
-                {CATEGORIES.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
+              <SelectField id="edit-portfolio-category" value={category} onValueChange={setCategory} options={CATEGORIES.map((c) => ({ value: c, label: c }))} />
             </div>
             <div className="flex flex-1 flex-col gap-1.5">
               <label htmlFor="edit-portfolio-viewkind" className="text-sm font-medium text-ink-2">
                 View
               </label>
-              <select
-                id="edit-portfolio-viewkind"
-                value={viewKind}
-                onChange={(e) => setViewKind(e.target.value)}
-                className={SELECT_CLS}
-              >
-                {VIEW_KINDS.map((v) => (
-                  <option key={v} value={v}>
-                    {v}
-                  </option>
-                ))}
-              </select>
+              <SelectField id="edit-portfolio-viewkind" value={viewKind} onValueChange={setViewKind} options={VIEW_KINDS.map((v) => ({ value: v, label: v }))} />
             </div>
           </div>
 
@@ -155,21 +132,14 @@ export function EditPortfolioDialog({
             <label htmlFor="edit-portfolio-owner" className="text-sm font-medium text-ink-2">
               Owner
             </label>
-            <select
+            <SelectField
               id="edit-portfolio-owner"
               aria-invalid={fe.errors.ownerId ? true : undefined}
               aria-describedby={fe.errors.ownerId ? "edit-portfolio-owner-error" : undefined}
               value={ownerId}
-              onChange={(e) => setOwnerId(e.target.value)}
-              className={SELECT_CLS}
-            >
-              <option value="">— no owner —</option>
-              {owners.map((o) => (
-                <option key={o.id} value={o.id}>
-                  {o.name ?? "Unnamed"}
-                </option>
-              ))}
-            </select>
+              onValueChange={setOwnerId}
+              options={[{ value: "", label: "No owner" }, ...owners.map((o) => ({ value: o.id, label: o.name ?? "Unnamed" }))]}
+            />
             {fe.errors.ownerId && <FieldError id="edit-portfolio-owner-error">{fe.errors.ownerId}</FieldError>}
           </div>
 

@@ -2,8 +2,9 @@
 
 import { useRef, useState } from "react";
 import { Loader2, Upload } from "lucide-react";
-import { Choice, DrawerFooter, DrawerFrame, DrawerHeader, DrawerSection, DrawerText, FieldError, FIELD_INPUT, Kv } from "@/components/ui/drawer";
+import { Choice, DrawerFooter, DrawerFrame, DrawerHeader, DrawerSection, DrawerText, FieldError, Kv } from "@/components/ui/drawer";
 import { Banner } from "@/components/ui/panel";
+import { SelectField } from "@/components/ui/select-field";
 import { readApiError } from "@/lib/form-errors";
 import { Chip, HealthPill, type ChipTone } from "@/components/ui/status-pill";
 import { TextButton } from "@/components/ui/text-link";
@@ -326,14 +327,15 @@ export function StatusUploadDrawer({
                       </>
                     )}
                   </DrawerText>
-                  <select defaultValue="" onChange={(e) => e.target.value && setPlaced((p) => ({ ...p, [r.line]: e.target.value }))} aria-label={`Project for ${r.project}`} className={FIELD_INPUT}>
-                    <option value="">{suggested ? `Suggested: ${suggested.catalog.name}` : "Pick the project"}</option>
-                    {projects.map((p) => (
-                      <option key={p.catalog.projectId} value={p.catalog.projectId}>
-                        {p.catalog.code} · {p.catalog.name}
-                      </option>
-                    ))}
-                  </select>
+                  <SelectField
+                    value={placed[r.line] ?? ""}
+                    onValueChange={(v) => v && setPlaced((p) => ({ ...p, [r.line]: v }))}
+                    aria-label={`Project for ${r.project}`}
+                    options={[
+                      { value: "", label: suggested ? `Suggested: ${suggested.catalog.name}` : "Pick the project" },
+                      ...projects.map((p) => ({ value: p.catalog.projectId, label: `${p.catalog.code} · ${p.catalog.name}` })),
+                    ]}
+                  />
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     {suggested && <TextButton onClick={() => setPlaced((p) => ({ ...p, [r.line]: suggested.catalog.projectId }))}>Yes, {suggested.catalog.name}</TextButton>}
                     <TextButton onClick={() => void create(r)}>{creating === r.line ? "Creating…" : "Create It as a New Project"}</TextButton>

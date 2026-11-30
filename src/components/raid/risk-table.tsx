@@ -36,7 +36,7 @@ export function RiskTable({ risks, users, canUpdate, viewerId }: RiskTableProps)
         viewerId={viewerId}
         canPromote={false}
       />
-      <table className="w-full min-w-[880px] text-left text-[13px]">
+      <table className="w-full min-w-[880px] border-separate border-spacing-0 text-left text-[13px]">
         <thead className={RAID_THEAD}>
           <tr>
             <RaidTh className="pl-4">Risk</RaidTh>

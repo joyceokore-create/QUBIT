@@ -6,6 +6,7 @@ import { useFieldErrors } from "@/components/forms/use-field-errors";
 import { readApiError } from "@/lib/form-errors";
 import { AUTH_INPUT_CLASS, AUTH_LINK_CLASS, AUTH_PRIMARY_CLASS, AuthField, AuthHeading, AuthShell } from "@/components/auth/auth-shell";
 import { accessRequestSchema, REQUESTABLE_ROLES } from "@/lib/access-request-schema";
+import { SelectField } from "@/components/ui/select-field";
 
 function looksLikeCompleteDomain(email: string): boolean {
   const domain = email.split("@")[1];
@@ -128,28 +129,21 @@ export function RequestAccessForm() {
           )}
         </AuthField>
         <AuthField id={fe.idOf("company")} label="Company Name" error={fe.errors.company}>
-          <input {...fe.bind("company")} type="text" autoComplete="organization" placeholder="For example: Northwind Ltd" className={AUTH_INPUT_CLASS} value={company} onChange={(e) => setCompany(e.target.value)} />
+          <input {...fe.bind("company")} type="text" autoComplete="organization" placeholder="e.g. Northwind Ltd" className={AUTH_INPUT_CLASS} value={company} onChange={(e) => setCompany(e.target.value)} />
         </AuthField>
         <AuthField id={fe.idOf("jobTitle")} label="Job Title (Optional)" error={fe.errors.jobTitle}>
-          <input {...fe.bind("jobTitle")} type="text" autoComplete="organization-title" placeholder="For example: Head of PMO" className={AUTH_INPUT_CLASS} value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} />
+          <input {...fe.bind("jobTitle")} type="text" autoComplete="organization-title" placeholder="e.g. Head of PMO" className={AUTH_INPUT_CLASS} value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} />
         </AuthField>
 
         <AuthField id={fe.idOf("requestedRole")} label="Role You Need (Optional)" error={fe.errors.requestedRole}>
-          <select {...fe.bind("requestedRole")} className={AUTH_INPUT_CLASS} value={requestedRole} onChange={(e) => setRequestedRole(e.target.value)}>
-            <option value="">Not sure</option>
-            {REQUESTABLE_ROLES.map((r) => (
-              <option key={r.key} value={r.key}>
-                {r.label}
-              </option>
-            ))}
-          </select>
+          <SelectField {...fe.bind("requestedRole")} value={requestedRole} onValueChange={setRequestedRole} options={[{ value: "", label: "Not sure" }, ...REQUESTABLE_ROLES.map((r) => ({ value: r.key, label: r.label }))]} />
         </AuthField>
         <AuthField id={fe.idOf("reason")} label="Why You Need Access (Optional)" error={fe.errors.reason} hint="Up to 300 characters. Please don’t include personal details.">
           <textarea
             {...fe.bind("reason")}
             rows={3}
             maxLength={300}
-            placeholder="For example: joining the Payments squad on Payments Hub"
+            placeholder="e.g. joining the Payments squad on Payments Hub"
             className={`${AUTH_INPUT_CLASS} h-auto py-2`}
             value={reason}
             onChange={(e) => setReason(e.target.value)}

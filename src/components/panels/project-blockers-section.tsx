@@ -126,7 +126,7 @@ export function ProjectBlockersSection({ projectId, canEdit }: { projectId: stri
             <Input {...fe.bind("description")} aria-label="Blocker" value={desc} onChange={(e) => setDesc(e.target.value)} placeholder="Raise a blocker…" className="h-8 text-xs" onKeyDown={(e) => e.key === "Enter" && add()} />
             {fe.errors.description && <FieldError id={`${fe.idOf("description")}-error`}>{fe.errors.description}</FieldError>}
           </div>
-          <Select value={severity} onValueChange={(v) => v && setSeverity(v)}>
+          <Select value={severity} onValueChange={(v) => v && setSeverity(v)} items={SEVERITIES.map((s) => ({ value: s, label: s }))}>
             <SelectTrigger className="h-8 w-[110px] text-[11px]"><SelectValue /></SelectTrigger>
             <SelectContent>
               {SEVERITIES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}

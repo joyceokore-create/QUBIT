@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Plus } from "lucide-react";
+import { RowOpenCell, RowOpenHead } from "@/components/list/row-open";
 import { usePanel } from "@/components/panels/panel-context";
 import { Button } from "@/components/ui/button";
 import { Chip, HealthPill } from "@/components/ui/status-pill";
@@ -13,7 +14,7 @@ import { FilterChips, FilterSelect, ListToolbar, SearchField, type ActiveFilter,
 import { ListEmpty, TableCard, TableFooter } from "@/components/list/table-footer";
 import { useListUrl } from "@/components/list/use-list-url";
 import { paginate } from "@/lib/list-state";
-import { FOCUS, PRIMARY, THEAD, TROW } from "@/lib/surface";
+import { FOCUS, PRIMARY, THEAD, TROW, TROW_HOVER } from "@/lib/surface";
 import { GATE_KEYS, type GateState } from "@/lib/cockpit-gates";
 import {
   GATE_FILTER_KEYS,
@@ -173,6 +174,7 @@ export function ProjectsGateView({ rows: all, canCreate }: { rows: GateViewRow[]
                 ))}
                 <th scope="col" className="w-[130px]">Progress</th>
                 <th scope="col">Status</th>
+                <RowOpenHead />
               </tr>
             </thead>
             <tbody>
@@ -183,7 +185,7 @@ export function ProjectsGateView({ rows: all, canCreate }: { rows: GateViewRow[]
                   <tr
                     key={r.id}
                     onClick={() => openProject(r.id)}
-                    className={`${TROW} cursor-pointer hover:[&>td]:bg-[var(--ds-surface2)]`}
+                    className={`${TROW} ${TROW_HOVER} cursor-pointer`}
                   >
                     <td className="max-w-[300px]">
                       <button
@@ -234,6 +236,7 @@ export function ProjectsGateView({ rows: all, canCreate }: { rows: GateViewRow[]
                     <td title={r.health === "None" ? "No confirmed weekly report yet" : "This week's confirmed status"}>
                       {r.health === "None" ? <Chip>No report</Chip> : <HealthPill value={r.health} />}
                     </td>
+                    <RowOpenCell />
                   </tr>
                 );
               })}

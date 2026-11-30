@@ -36,6 +36,7 @@ import {
 } from "@/lib/decisions";
 import type { DecisionsPageData } from "@/server/decision-requests";
 import { COMPACT, COMPACT_PRIMARY, PRIMARY, SECONDARY } from "@/lib/surface";
+import { SelectField } from "@/components/ui/select-field";
 
 // WS2 (UX fidelity Tier 4) — the Decisions page, drawn to the design's decisionsPage (header,
 // tabs with counts, toolbar, row list with the pager) and drawer 15 "Record a Decision". The
@@ -265,9 +266,9 @@ const MODES: { value: Mode; label: string }[] = [
 ];
 
 const NOTE_PLACEHOLDER: Record<Mode, string> = {
-  approve: "For example: Approved. Review spend at the cutover rehearsal.",
-  decline: "For example: Declined. The budget is committed to the core upgrade this year.",
-  defer: "For example: Deferred until the vendor confirms the cost.",
+  approve: "e.g. Approved. Review spend at the cutover rehearsal.",
+  decline: "e.g. Declined. The budget is committed to the core upgrade this year.",
+  defer: "e.g. Deferred until the vendor confirms the cost.",
 };
 
 function DecisionDrawer({ row, viewer, now, tz, onClose, onAddAction }: { row: DecisionRow; viewer: Viewer; now: Date; tz: string; onClose: () => void; onAddAction: () => void }) {
@@ -467,27 +468,20 @@ function RaiseDrawer({ projects, headLevel, initialProjectId, todayKey, onClose 
     >
       {error && <Banner tone="bad">{error}</Banner>}
       <Field label="Project" htmlFor={fe.idOf("projectId")} error={fe.errors.projectId} hint={headLevel ? undefined : "Projects you run."}>
-        <select {...fe.bind("projectId")} value={projectId} onChange={(e) => setProjectId(e.target.value)} className={FIELD_INPUT}>
-          {headLevel ? <option value="">No project (Group level)</option> : <option value="">Choose a project</option>}
-          {projects.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}
-            </option>
-          ))}
-        </select>
+        <SelectField {...fe.bind("projectId")} value={projectId} onValueChange={setProjectId} options={[{ value: "", label: headLevel ? "No project (Group level)" : "Choose a project" }, ...projects.map((p) => ({ value: p.id, label: p.name }))]} />
       </Field>
       <Field label="Title" htmlFor={fe.idOf("title")} error={fe.errors.title}>
-        <input {...fe.bind("title")} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="For example: Extra budget for data migration" className={FIELD_INPUT} />
+        <input {...fe.bind("title")} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Extra budget for data migration" className={FIELD_INPUT} />
       </Field>
       <Field label="What Is Being Asked" htmlFor="raise-context">
         <textarea id="raise-context" rows={3} maxLength={2000} value={context} onChange={(e) => setContext(e.target.value)} placeholder="The ask, in a sentence or two." className={FIELD_TEXTAREA} />
       </Field>
       <div className="grid gap-3.5 sm:grid-cols-2">
         <Field label="If Approved" htmlFor="raise-yes">
-          <input id="raise-yes" value={ifApproved} onChange={(e) => setIfApproved(e.target.value)} maxLength={300} placeholder="For example: go-live stays 30 Nov" className={FIELD_INPUT} />
+          <input id="raise-yes" value={ifApproved} onChange={(e) => setIfApproved(e.target.value)} maxLength={300} placeholder="e.g. go-live stays 30 Nov" className={FIELD_INPUT} />
         </Field>
         <Field label="If Declined" htmlFor="raise-no">
-          <input id="raise-no" value={ifDeclined} onChange={(e) => setIfDeclined(e.target.value)} maxLength={300} placeholder="For example: go-live moves 3 weeks" className={FIELD_INPUT} />
+          <input id="raise-no" value={ifDeclined} onChange={(e) => setIfDeclined(e.target.value)} maxLength={300} placeholder="e.g. go-live moves 3 weeks" className={FIELD_INPUT} />
         </Field>
       </div>
       <Field label="Due Date" htmlFor={fe.idOf("dueDate")} error={fe.errors.dueDate} hint="When the Group needs to decide. Optional.">
@@ -549,27 +543,13 @@ function ActionDrawer({ from, projects, owners, todayKey, onClose }: { from: Dec
     >
       {error && <Banner tone="bad">{error}</Banner>}
       <Field label="Title" htmlFor={fe.idOf("title")} error={fe.errors.title}>
-        <input {...fe.bind("title")} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="For example: Confirm vendor support terms" className={FIELD_INPUT} />
+        <input {...fe.bind("title")} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Confirm vendor support terms" className={FIELD_INPUT} />
       </Field>
       <Field label="Project" htmlFor={fe.idOf("projectId")} error={fe.errors.projectId}>
-        <select {...fe.bind("projectId")} value={projectId} onChange={(e) => setProjectId(e.target.value)} className={FIELD_INPUT}>
-          <option value="">No project (Group level)</option>
-          {projects.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}
-            </option>
-          ))}
-        </select>
+        <SelectField {...fe.bind("projectId")} value={projectId} onValueChange={setProjectId} options={[{ value: "", label: "No project (Group level)" }, ...projects.map((p) => ({ value: p.id, label: p.name }))]} />
       </Field>
       <Field label="Owner" htmlFor={fe.idOf("ownerId")} error={fe.errors.ownerId}>
-        <select {...fe.bind("ownerId")} value={ownerId} onChange={(e) => setOwnerId(e.target.value)} className={FIELD_INPUT}>
-          <option value="">No owner yet</option>
-          {owners.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </select>
+        <SelectField {...fe.bind("ownerId")} value={ownerId} onValueChange={setOwnerId} options={[{ value: "", label: "No owner yet" }, ...owners.map((o) => ({ value: o.value, label: o.label }))]} />
       </Field>
       <Field label="Due Date" htmlFor={fe.idOf("dueDate")} error={fe.errors.dueDate} hint="Optional.">
         <input {...fe.bind("dueDate")} type="date" min={todayKey} value={dueDate} onChange={(e) => setDueDate(e.target.value)} className={FIELD_INPUT} />
