@@ -104,6 +104,8 @@ model Tenant {
   qaReports               QaReport[]
   qaProjectReports        QaProjectReport[]
   qaConflicts             QaConflict[]
+  kpiValues               KpiValue[]
+  kpiTargets              KpiTarget[]
   ideas                   Idea[]
 
   @@map("tenant")
@@ -2275,6 +2277,43 @@ model QaConflict {
   @@index([tenantId, state, month])
   @@index([tenantId, projectId])
   @@map("qa_conflict")
+}
+
+/// QA plan C — one KPI value for a month and a scope (a person, a project, a portfolio or the
+/// tenant), computed from what people submitted (src/server/kpis.ts). The current month is
+/// recomputed nightly; a past month is finalised on days 1–3 of the next and then frozen.
+/// `label` keeps the scope's name as it was, so history reads even after a rename.
+model KpiValue {
+  id         String   @id @default(uuid())
+  tenantId   String   @map("tenant_id")
+  tenant     Tenant   @relation(fields: [tenantId], references: [id])
+  month      String // YYYY-MM
+  kpi        String // src/lib/kpi-catalogue.ts code
+  scopeType  String   @map("scope_type") // person | project | portfolio | tenant
+  scopeId    String   @map("scope_id") // the user / project / portfolio id, or "tenant"
+  label      String
+  value      Float?
+  detail     String   @default("")
+  computedAt DateTime @default(now()) @map("computed_at")
+
+  @@unique([tenantId, month, kpi, scopeType, scopeId])
+  @@index([tenantId, month])
+  @@map("kpi_value")
+}
+
+/// A tenant's own band for a KPI (else the catalogue's default): green and amber thresholds,
+/// read in the KPI's direction (higher or lower is better). Set by a Head (kpi:manage).
+model KpiTarget {
+  id        String   @id @default(uuid())
+  tenantId  String   @map("tenant_id")
+  tenant    Tenant   @relation(fields: [tenantId], references: [id])
+  kpi       String
+  green     Float
+  amber     Float
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([tenantId, kpi])
+  @@map("kpi_target")
 }
 
 /**

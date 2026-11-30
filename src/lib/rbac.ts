@@ -114,6 +114,8 @@ export const ROLE_PERMISSIONS: Record<string, string[]> = {
     "task:write",
     "budget:read",
     "report:resource:others",
+    "kpi:read", // QA plan C — KPIs are for Heads and Executives only
+    "kpi:manage", // KPI targets and "Recompute now"
     ...MANAGE_RAID,
     // departments:manage is scoped to the head's OWN department → src/lib/access.ts.
   ],
@@ -135,6 +137,7 @@ export const ROLE_PERMISSIONS: Record<string, string[]> = {
     "budget:read",
     "report:resource:others",
     "qa_report:write", // QA plan — upload and confirm the monthly QA report
+    "kpi:read", // QA plan C — KPIs are for Heads and Executives only
     ...MANAGE_RAID,
   ],
 
@@ -149,6 +152,7 @@ export const ROLE_PERMISSIONS: Record<string, string[]> = {
     "project:stage", // docs/18 §7 — execs edit governance fields (stage/priority/note)
     "portfolio:create", // docs/27 §1.4
     "programme:create",
+    "kpi:read", // QA plan C — KPIs are for Heads and Executives only
   ],
 
   // Runs their own projects. project:write / budget:read / report:resource:others are

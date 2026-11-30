@@ -52,6 +52,8 @@ BEGIN
     'qa_report',
     'qa_project_report',
     'qa_conflict',
+    'kpi_value',
+    'kpi_target',
     'project_milestone',
     'project_status_update',
     'shared_report',

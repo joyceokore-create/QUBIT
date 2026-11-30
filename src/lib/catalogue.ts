@@ -83,6 +83,8 @@ export const CATALOGUE_PERMISSIONS: readonly CataloguePermissionDef[] = [
   { code: "report:resource:others", actionName: "Report on any workload", module: "REPORTS" },
   { code: "report:portfolio", actionName: "View portfolio/project reports", module: "REPORTS" },
   { code: "qa_report:write", actionName: "Upload and confirm the monthly QA report", module: "REPORTS" },
+  { code: "kpi:read", actionName: "View KPI scorecards", module: "REPORTS" },
+  { code: "kpi:manage", actionName: "Set KPI targets and recompute KPIs", module: "REPORTS" },
   // Budget
   { code: "budget:read", actionName: "View budgets", module: "BUDGET" },
   // Teams & people

@@ -6,6 +6,7 @@ import { avgProgress } from "@/server/dashboard";
 import { checkpointProgressByProject } from "@/server/checkpoints";
 import { portfolioHealth, projectRag } from "@/server/health";
 import type { JobDefinition } from "@/server/jobs/types";
+import { monthsToCompute, storeKpis } from "@/server/kpis";
 
 /**
  * Nightly snapshots (M1, docs/16-revamp-plan.md §10): one ProjectSnapshot per project
@@ -110,6 +111,11 @@ export const nightlySnapshot: JobDefinition = {
       after: portfolio,
     });
 
-    return { ...portfolio };
+    // QA plan C — KPIs, from today's snapshot and everything people submitted: this month,
+    // and last month while it isn't frozen (days 1–3).
+    let kpis = 0;
+    for (const month of monthsToCompute(now)) kpis += await storeKpis(tx, tenant.id, month, now);
+
+    return { ...portfolio, kpis };
   },
 };
