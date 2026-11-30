@@ -8,6 +8,7 @@ import { can } from "@/lib/rbac";
 import { withTenant, type TenantContext } from "@/lib/tenant";
 import { createBlocker } from "@/server/blockers";
 import { createRisk } from "@/server/risks";
+import { createIssue } from "@/server/issues";
 import { isoWeekId, isoWeekMonday, isValidIsoWeek } from "@/lib/iso-week";
 import { PM_SELECT, pmIdsOf, runsProjectWhere } from "@/lib/ownership";
 import { emitDomainEvent } from "@/server/events";
@@ -286,7 +287,7 @@ export const ApplyInput = z.object({
         /** Phase 2: lines a colleague sent to this project that the PM used for this row. */
         routedRowIds: z.array(z.string().uuid()).max(20).optional(),
         /** Risks and issues the file listed that the PM chose to record (never automatic). */
-        raid: z.array(z.object({ kind: z.enum(["risk", "blocker"]), text: z.string().trim().min(3).max(200) })).max(20).optional(),
+        raid: z.array(z.object({ kind: z.enum(["risk", "issue", "blocker"]), text: z.string().trim().min(3).max(200) })).max(20).optional(),
       }),
     )
     .min(1)
@@ -311,7 +312,7 @@ export interface ApplyRow {
   gates?: string | null;
   /** What the row did to module states ("9 of 42 states updated"). */
   modules?: string | null;
-  /** Risks and blockers raised from the file's lines ("1 risk and 1 blocker raised"). */
+  /** Risks, issues and blockers raised from the file's lines ("1 risk and 1 issue raised"). */
   raid?: string | null;
   /** Changes that failed, one line each (the row still counts as applied). */
   problems?: string[];
@@ -666,23 +667,26 @@ export async function applyStatusReport(ctx: TenantContext, raw: ApplyInputT, re
 
 /**
  * Record the file's risk and issue lines the PM chose: a risk (probability and impact 3 of 5,
- * for the PM to rate on the RAID log) or a blocker (Medium). An open risk with the same title,
- * or an open blocker with the same description, on the project is not raised twice — re-saving
- * a card never duplicates. Each record is audited by createRisk / createBlocker.
+ * for the PM to rate on the RAID log), an issue (Medium, on the Issues register) or a blocker
+ * (Medium). An open risk, issue or blocker with the same text on the project is not raised
+ * twice — re-saving a card never duplicates. Each record is audited by createRisk /
+ * createIssue / createBlocker.
  */
-async function applyRaid(ctx: TenantContext, projectId: string, items: { kind: "risk" | "blocker"; text: string }[], week: string): Promise<{ summary: string | null; problems: string[] }> {
+async function applyRaid(ctx: TenantContext, projectId: string, items: { kind: "risk" | "issue" | "blocker"; text: string }[], week: string): Promise<{ summary: string | null; problems: string[] }> {
   const fold = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();
   const open = await withTenant(ctx, async (tx) => ({
     risks: new Set((await tx.risk.findMany({ where: { projectId, status: { notIn: ["Closed"] } }, select: { title: true } })).map((r) => fold(r.title))),
     blockers: new Set((await tx.blocker.findMany({ where: { projectId, status: { notIn: ["Resolved"] } }, select: { description: true } })).map((b) => fold(b.description))),
+    issues: new Set((await tx.issue.findMany({ where: { projectId, status: { notIn: ["Resolved", "Closed"] } }, select: { title: true } })).map((i) => fold(i.title))),
   }));
   let risks = 0;
+  let issues = 0;
   let blockers = 0;
   let known = 0;
   const problems: string[] = [];
   for (const item of items) {
     const text = item.text.replace(/\s+/g, " ").trim().slice(0, 200);
-    const seen = item.kind === "risk" ? open.risks : open.blockers;
+    const seen = item.kind === "risk" ? open.risks : item.kind === "issue" ? open.issues : open.blockers;
     if (seen.has(fold(text))) {
       known++;
       continue;
@@ -691,17 +695,21 @@ async function applyRaid(ctx: TenantContext, projectId: string, items: { kind: "
       if (item.kind === "risk") {
         await createRisk(ctx, { projectId, title: text, probability: 3, impact: 3, category: null, mitigation: `Raised from the week ${week} status report — rate it on the RAID log.` });
         risks++;
+      } else if (item.kind === "issue") {
+        await createIssue(ctx, { projectId, title: text, severity: "Medium" });
+        issues++;
       } else {
         await createBlocker(ctx, projectId, { description: text, severity: "Medium" });
         blockers++;
       }
       seen.add(fold(text));
     } catch (e) {
-      problems.push(`${item.kind === "risk" ? "Risk" : "Blocker"} "${text.slice(0, 40)}" not raised: ${e instanceof Error ? e.message : "could not save"}`);
+      problems.push(`${item.kind === "risk" ? "Risk" : item.kind === "issue" ? "Issue" : "Blocker"} "${text.slice(0, 40)}" not raised: ${e instanceof Error ? e.message : "could not save"}`);
     }
   }
-  const parts = [risks ? `${risks} risk${risks === 1 ? "" : "s"}` : "", blockers ? `${blockers} blocker${blockers === 1 ? "" : "s"}` : ""].filter(Boolean);
-  const summary = parts.length ? `${parts.join(" and ")} raised${known ? ` (${known} already open)` : ""}` : known ? `${known} already open` : null;
+  const parts = [risks ? `${risks} risk${risks === 1 ? "" : "s"}` : "", issues ? `${issues} issue${issues === 1 ? "" : "s"}` : "", blockers ? `${blockers} blocker${blockers === 1 ? "" : "s"}` : ""].filter(Boolean);
+  const listed = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : (parts[0] ?? "");
+  const summary = parts.length ? `${listed} raised${known ? ` (${known} already open)` : ""}` : known ? `${known} already open` : null;
   return { summary, problems };
 }
 

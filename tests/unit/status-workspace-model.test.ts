@@ -25,10 +25,13 @@ describe("raidLines", () => {
 describe("a card's risk and blocker picks", () => {
   it("count as a change and go out with the save", () => {
     const base = baseCard(project);
-    const card = { ...base, sources: [{ title: "Risks", lines: ["Pilot date at risk"] }], raid: { "Pilot date at risk": "risk" as const } };
+    const card = { ...base, sources: [{ title: "Risks & issues", lines: ["Pilot date at risk", "UAT env down"] }], raid: { "Pilot date at risk": "risk" as const, "UAT env down": "issue" as const } };
     const d = diffCard(project, card, base);
-    expect(d.count).toBe(1);
-    expect(applyRowFor(project, card, d).raid).toEqual([{ kind: "risk", text: "Pilot date at risk" }]);
+    expect(d.count).toBe(2);
+    expect(applyRowFor(project, card, d).raid).toEqual([
+      { kind: "risk", text: "Pilot date at risk" },
+      { kind: "issue", text: "UAT env down" },
+    ]);
     expect("raid" in applyRowFor(project, base, diffCard(project, base, base))).toBe(false);
   });
 });

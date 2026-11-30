@@ -1,5 +1,5 @@
 // Risks and issues a status report lists become RAID records only when the PM picks them on
-// the card: a risk (rated 3×3 for the PM to adjust) or a blocker (Medium). Re-saving never
+// the card: a risk (rated 3×3 for the PM to adjust), an issue (Medium) or a blocker (Medium). Re-saving never
 // duplicates an open one; a project the PM doesn't run is refused; every record is audited;
 // nothing crosses a tenant.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -42,6 +42,7 @@ describe("status-report upload — risks and blockers from the file", () => {
       await tx.domainEvent.deleteMany({ where: { entityId: { in: blockerIds } } });
       await tx.risk.deleteMany({ where: { projectId: { in: [mine, theirs] } } });
       await tx.blocker.deleteMany({ where: { projectId: { in: [mine, theirs] } } });
+      await tx.issue.deleteMany({ where: { projectId: { in: [mine, theirs] } } });
       await tx.auditLog.deleteMany({ where: { actorId: { in: users } } });
       await tx.project.deleteMany({ where: { id: { in: [mine, theirs] } } });
     });
@@ -73,11 +74,23 @@ describe("status-report upload — risks and blockers from the file", () => {
     expect(rows.audits).toBe(3);
   });
 
+  it("raises an issue on the project's Issues register, once", async () => {
+    const issue = [{ kind: "issue" as const, text: "UAT environment unstable since the upgrade" }];
+    const [first] = await applyStatusReport(pm, { rows: [{ projectId: mine, raid: [...issue, { kind: "risk", text: "Licence renewal may lapse" }, { kind: "blocker", text: "Waiting on firewall change" }] }] }, NOW);
+    expect(first!.raid).toBe("1 risk, 1 issue and 1 blocker raised");
+    const [again] = await applyStatusReport(pm, { rows: [{ projectId: mine, raid: issue }] }, NOW);
+    expect(again!.raid).toBe("1 already open");
+    const issues = await withTenant(pm, (tx) => tx.issue.findMany({ where: { projectId: mine }, select: { title: true, severity: true, status: true } }));
+    expect(issues).toEqual([{ title: "UAT environment unstable since the upgrade", severity: "Medium", status: "Open" }]);
+    expect(await withTenant(pm, (tx) => tx.auditLog.count({ where: { actorId: pm.userId, entityType: "issue", action: "create" } }))).toBe(1);
+  });
+
   it("refuses a project the PM doesn't run, and never reaches another tenant", async () => {
     const [notMine, cross] = await applyStatusReport(pm, { rows: [{ projectId: theirs, raid }, { projectId: foreign, raid }] }, NOW);
     expect(notMine).toMatchObject({ outcome: "error", message: "You don't run this project." });
     expect(cross).toMatchObject({ outcome: "error", message: "No such project." });
     expect(await withTenant(pm, (tx) => tx.risk.count({ where: { projectId: theirs } }))).toBe(0);
+    expect(await withTenant(pm, (tx) => tx.issue.count({ where: { projectId: theirs } }))).toBe(0);
     expect(await withTenant({ tenantId: dbId, userId: "seed" }, (tx) => tx.risk.count({ where: { projectId: foreign } }))).toBe(0);
   });
 

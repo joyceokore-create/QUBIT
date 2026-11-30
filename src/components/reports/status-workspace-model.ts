@@ -93,8 +93,8 @@ export interface Card {
   modules: Record<string, { state: InstanceState; note: string | null }>;
   markets: Record<string, { rag: Rag | null; narrative: string }>;
   sources: { title: string; lines: string[] }[];
-  /** Risk / issue lines from the file the PM chose to record: line text → as a risk or a blocker. */
-  raid: Record<string, "risk" | "blocker">;
+  /** Risk / issue lines from the file the PM chose to record: line text → as a risk, an issue or a blocker. */
+  raid: Record<string, "risk" | "issue" | "blocker">;
   /** Keys the file changed, to show where a value came from. */
   fromFile: Record<string, string>;
   /** The PM's answer to "which gate is this stage?" (undefined = QUBIT's reading, null = none). */
@@ -176,7 +176,7 @@ export interface Diff {
   gates: { orgUnitId: string | null; checkpointId: string; name: string; from: CheckpointState; to: CheckpointState }[];
   modules: { moduleId: string; orgUnitId: string | null; name: string; code: string | null; from: InstanceState; to: InstanceState; note: string | null }[];
   markets: { orgUnitId: string; code: string; rag: Rag; narrative: string }[];
-  raid: { kind: "risk" | "blocker"; text: string }[];
+  raid: { kind: "risk" | "issue" | "blocker"; text: string }[];
   count: number;
 }
 export function diffCard(p: WorkspaceProject, c: Card, base: Card): Diff {

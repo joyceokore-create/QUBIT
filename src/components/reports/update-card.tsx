@@ -276,7 +276,7 @@ export function UpdateCard({
                     onChange={(e) =>
                       onPatch((x) => {
                         const raid = { ...x.raid };
-                        if (e.target.value === "risk" || e.target.value === "blocker") raid[line] = e.target.value;
+                        if (e.target.value === "risk" || e.target.value === "issue" || e.target.value === "blocker") raid[line] = e.target.value;
                         else delete raid[line];
                         return { ...x, raid };
                       })
@@ -285,6 +285,7 @@ export function UpdateCard({
                   >
                     <option value="">Don&apos;t record</option>
                     <option value="risk">Raise as risk</option>
+                    <option value="issue">Raise as issue</option>
                     <option value="blocker">Raise as blocker</option>
                   </select>
                 </li>
