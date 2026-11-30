@@ -19,6 +19,7 @@ import { COMPACT, SECONDARY } from "@/lib/surface";
 import type { AdminUserSummary } from "@/server/users";
 import type { DepartmentSummary } from "@/server/departments";
 import { EditGroupsDialog } from "./edit-groups-dialog";
+import { SelectField } from "@/components/ui/select-field";
 
 /**
  * UX fidelity Tier 2 — Users › Edit (design: "Edit or Resend opens a drawer with roles, team,
@@ -198,26 +199,10 @@ function Body({ user, onClose, currentUserId, timeZone, departments, managerOpti
           {dept.error && <Banner tone="bad">{dept.error}</Banner>}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Field label="Department">
-              <select value={departmentId} onChange={(e) => setDepartmentId(e.target.value)} className={FIELD_INPUT}>
-                <option value="none">No department</option>
-                {departments.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.name}
-                  </option>
-                ))}
-              </select>
+              <SelectField value={departmentId} onValueChange={setDepartmentId} options={[{ value: "none", label: "No department" }, ...departments.map((d) => ({ value: d.id, label: d.name }))]} />
             </Field>
             <Field label="Manager">
-              <select value={managerId} onChange={(e) => setManagerId(e.target.value)} className={FIELD_INPUT}>
-                <option value="none">No manager</option>
-                {managerOptions
-                  .filter((m) => m.id !== user.id)
-                  .map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.name}
-                    </option>
-                  ))}
-              </select>
+              <SelectField value={managerId} onValueChange={setManagerId} options={[{ value: "none", label: "No manager" }, ...managerOptions.filter((m) => m.id !== user.id).map((m) => ({ value: m.id, label: m.name }))]} />
             </Field>
           </div>
           <DrawerText hint>Teams are managed in Administration › Teams.</DrawerText>

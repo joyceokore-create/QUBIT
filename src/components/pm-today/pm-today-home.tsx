@@ -10,6 +10,7 @@ import { Chip, HealthPill } from "@/components/ui/status-pill";
 import { TextLink } from "@/components/ui/text-link";
 import { Banner, Columns, Foot, ListRow, Panel, PanelList, PanelRow } from "@/components/ui/panel";
 import { Choice, Drawer, DrawerError, DrawerFooter, DrawerFrame, DrawerHeader, DrawerSection, Field, FIELD_INPUT, FIELD_TEXTAREA } from "@/components/ui/drawer";
+import { SelectField } from "@/components/ui/select-field";
 import { PageHeader } from "@/components/list/page-header";
 import { useListUrl } from "@/components/list/use-list-url";
 import { dayKey, formatDate, formatDayMonth } from "@/lib/dates";
@@ -240,16 +241,12 @@ function MilestoneForm({ m, tz, now, onDone }: { m: PmToday["overdueMilestones"]
         <input type="date" required min={today} value={newDate} onChange={(e) => setNewDate(e.target.value)} className={cn(FIELD_INPUT, "w-[200px]")} />
       </Field>
       <Field label="Why it slipped">
-        <select required value={reason} onChange={(e) => setReason(e.target.value as typeof reason)} className={FIELD_INPUT}>
-          <option value="" disabled>
-            Choose a reason
-          </option>
-          {SLIP_REASONS.map((r) => (
-            <option key={r} value={r}>
-              {r}
-            </option>
-          ))}
-        </select>
+        <SelectField
+          required
+          value={reason}
+          onValueChange={(v) => setReason(v as typeof reason)}
+          options={[{ value: "", label: "Choose a reason", disabled: true }, ...SLIP_REASONS.map((r) => ({ value: r, label: r }))]}
+        />
       </Field>
       <DrawerSection title="Effect on Go-Live">
         <Choice label="Effect on go-live" value={effect} options={GO_LIVE.map((g) => ({ value: g, label: g }))} onChange={setEffect} />

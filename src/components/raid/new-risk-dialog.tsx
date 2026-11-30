@@ -17,6 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { SelectField } from "@/components/ui/select-field";
 import {
   Dialog,
   DialogContent,
@@ -138,52 +139,22 @@ export function NewRiskDialog({ users, projects, defaultOpen = false }: NewRiskD
             </div>
             <div className="flex flex-1 flex-col gap-1.5">
               <span className="text-sm font-medium text-ink-2">Project</span>
-              <Select value={projectId} onValueChange={(v) => setProjectId(v ?? "none")}>
-                <SelectTrigger className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="none">None</SelectItem>
-                  {projects.map((p) => (
-                    <SelectItem key={p.id} value={p.id}>
-                      {p.code} — {p.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <SelectField
+                value={projectId}
+                onValueChange={setProjectId}
+                options={[{ value: "none", label: "None" }, ...projects.map((p) => ({ value: p.id, label: `${p.code} — ${p.name}` }))]}
+              />
             </div>
           </div>
 
           <div className="flex gap-3">
             <div className="flex flex-1 flex-col gap-1.5">
               <span className="text-sm font-medium text-ink-2">Probability (1–5)</span>
-              <Select value={probability} onValueChange={(v) => setProbability(v ?? "3")}>
-                <SelectTrigger className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {[1, 2, 3, 4, 5].map((n) => (
-                    <SelectItem key={n} value={String(n)}>
-                      {n}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <SelectField value={probability} onValueChange={setProbability} options={[1, 2, 3, 4, 5].map((n) => ({ value: String(n), label: String(n) }))} />
             </div>
             <div className="flex flex-1 flex-col gap-1.5">
               <span className="text-sm font-medium text-ink-2">Impact (1–5)</span>
-              <Select value={impact} onValueChange={(v) => setImpact(v ?? "3")}>
-                <SelectTrigger className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {[1, 2, 3, 4, 5].map((n) => (
-                    <SelectItem key={n} value={String(n)}>
-                      {n}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <SelectField value={impact} onValueChange={setImpact} options={[1, 2, 3, 4, 5].map((n) => ({ value: String(n), label: String(n) }))} />
             </div>
           </div>
 

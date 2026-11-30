@@ -3,6 +3,7 @@
 import { useState } from "react";
 import "./pm-v3.css";
 import { usePublishSections } from "./section-nav";
+import { SelectField } from "@/components/ui/select-field";
 
 // The PM Delivery Cockpit, markup ported 1:1 from the approved artifact (share
 // 4vzE7RvVgiXTtfNuodTL8R). All data arrives as serializable props mapped from real tenant
@@ -211,10 +212,7 @@ export function PmV3({ brief, viewer, briefLines, generatedAt, projects, ragCoun
               <section className="panel c7" id="pm-queue">
                 <div className="panel-h">
                   <h2>Work queue</h2>
-                  <select aria-label="Filter work queue by project" value={wqFilter} onChange={(e) => setWqFilter(e.target.value)}>
-                    <option value="">All</option>
-                    {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-                  </select>
+                  <SelectField aria-label="Filter work queue by project" size="sm" className="w-auto" value={wqFilter} onValueChange={setWqFilter} options={[{ value: "", label: "All" }, ...projects.map((p) => ({ value: p.id, label: p.name }))]} />
                 </div>
                 <div className="sub" style={{ margin: "-6px 0 12px" }}>{visibleQueue.length} items · the projects you run</div>
                 <div className="queue queue-pm">

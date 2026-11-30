@@ -10,7 +10,7 @@ import { useAdminMutation } from "@/components/admin/use-admin-mutation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SelectField } from "@/components/ui/select-field";
-import { Field, FIELD_INPUT, FIELD_TEXTAREA } from "@/components/ui/drawer";
+import { Field, FIELD_TEXTAREA } from "@/components/ui/drawer";
 import { useFieldErrors } from "@/components/forms/use-field-errors";
 import { MergeIdeaFormSchema, NewIdeaFormSchema, ParkIdeaFormSchema } from "@/lib/idea-schema";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -464,14 +464,7 @@ function TriageDialog({
         </Field>
       ) : (
         <Field label="Fold Into Which Project?" htmlFor={mergeFe.idOf("projectId")} error={mergeFe.errors.projectId}>
-          <select {...mergeFe.bind("projectId")} value={target} onChange={(e) => setTarget(e.target.value)} className={FIELD_INPUT}>
-            <option value="">Choose a project…</option>
-            {projects.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.code} — {p.name}
-              </option>
-            ))}
-          </select>
+          <SelectField {...mergeFe.bind("projectId")} value={target} onValueChange={setTarget} options={[{ value: "", label: "Choose a project…" }, ...projects.map((p) => ({ value: p.id, label: `${p.code} — ${p.name}` }))]} />
         </Field>
       )}
     </AdminFormDialog>

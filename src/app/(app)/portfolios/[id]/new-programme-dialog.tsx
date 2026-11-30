@@ -5,6 +5,7 @@ import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DialogTrigger } from "@/components/ui/drawer-dialog";
 import { Input } from "@/components/ui/input";
+import { SelectField } from "@/components/ui/select-field";
 import { Field } from "@/components/ui/drawer";
 import { useFieldErrors } from "@/components/forms/use-field-errors";
 import { NewProgrammeFormSchema } from "@/lib/portfolio-schema";
@@ -77,19 +78,12 @@ export function NewProgrammeDialog({
       <div className="flex flex-col gap-3">
         {portfolios && (
           <Field label="Parent Portfolio" htmlFor={fe.idOf("portfolioId")} error={fe.errors.portfolioId}>
-            <select
+            <SelectField
               {...fe.bind("portfolioId")}
               value={parentId}
-              onChange={(e) => setParentId(e.target.value)}
-              className="h-9 w-full rounded-lg border border-input bg-background px-3 text-sm aria-invalid:border-[var(--ds-bad)]"
-            >
-              <option value="">— pick —</option>
-              {portfolios.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
+              onValueChange={setParentId}
+              options={[{ value: "", label: "— pick —" }, ...portfolios.map((p) => ({ value: p.id, label: p.name }))]}
+            />
           </Field>
         )}
         <Field label="Name" htmlFor={fe.idOf("name")} error={fe.errors.name}>

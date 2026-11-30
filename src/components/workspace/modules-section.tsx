@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { InstanceNameFormSchema } from "@/lib/workspace-schema";
 import { readApiError } from "@/lib/form-errors";
 import { FieldError } from "@/components/ui/drawer";
+import { SelectField } from "@/components/ui/select-field";
 import { useFieldErrors } from "@/components/forms/use-field-errors";
 import { useRouter } from "next/navigation";
 import { FileText, Loader2, Plus, ShieldAlert, X } from "lucide-react";
@@ -139,14 +140,7 @@ export function ModulesSection({
             {fe.errors.name && <FieldError id={`${fe.idOf("name")}-error`}>{fe.errors.name}</FieldError>}
           </div>
           {instances.length > 0 && (
-            <select value={draft.parentId} onChange={(e) => setDraft({ ...draft, parentId: e.target.value })} aria-label="Under" className={INPUT}>
-              <option value="">Under the product</option>
-              {instances.map((i) => (
-                <option key={i.id} value={i.id}>
-                  Under {i.name}
-                </option>
-              ))}
-            </select>
+            <SelectField value={draft.parentId} onValueChange={(v) => setDraft({ ...draft, parentId: v })} aria-label="Under" size="sm" className="w-auto" options={[{ value: "", label: "Under the product" }, ...instances.map((i) => ({ value: i.id, label: `Under ${i.name}` }))]} />
           )}
           <label className="flex items-center gap-1.5 text-[12px] text-[var(--ink3)]">
             <input type="checkbox" checked={draft.ownGates} onChange={(e) => setDraft({ ...draft, ownGates: e.target.checked })} className="size-3.5 accent-[var(--brand)]" />
@@ -251,20 +245,16 @@ function GroupRows({
               <td key={k} className="text-center">
                 <div className="inline-flex flex-col items-center gap-1">
                   {canManage && c.editable ? (
-                    <select
-                      value={cell.state}
-                      onChange={(e) => e.target.value && void setState(r.id, c.all ? null : c.orgUnitId, e.target.value, c.all)}
-                      aria-label={`${r.name} · ${c.label} state`}
-                      className={`h-6 rounded-full border px-2 text-[11px] font-semibold ${FOCUS}`}
-                      style={{ color: `var(${tok})`, borderColor: `color-mix(in oklab, var(${tok}) 40%, transparent)`, background: `color-mix(in oklab, var(${tok}) 10%, transparent)` }}
-                    >
-                      {mixed && <option value="">Mixed</option>}
-                      {STATES.map((s) => (
-                        <option key={s} value={s}>
-                          {STATE_LABEL[s]}
-                        </option>
-                      ))}
-                    </select>
+                    <span className="inline-flex" style={{ "--pill": `var(${tok})` } as React.CSSProperties}>
+                      <SelectField
+                        value={cell.state}
+                        onValueChange={(v) => v && void setState(r.id, c.all ? null : c.orgUnitId, v, c.all)}
+                        aria-label={`${r.name} · ${c.label} state`}
+                        size="sm"
+                        className="w-auto rounded-full border-[color-mix(in_oklab,var(--pill)_40%,transparent)] bg-[color-mix(in_oklab,var(--pill)_10%,transparent)] px-2 text-[11px] font-semibold text-[var(--pill)]"
+                        options={[...(mixed ? [{ value: "", label: "Mixed" }] : []), ...STATES.map((s) => ({ value: s, label: STATE_LABEL[s] }))]}
+                      />
+                    </span>
                   ) : (
                     <span className="rounded-full border px-2 py-0.5 text-[11px] font-semibold" style={{ color: `var(${tok})`, borderColor: `color-mix(in oklab, var(${tok}) 40%, transparent)` }}>
                       {mixed ? "Mixed" : (STATE_LABEL[cell.state] ?? cell.state)}

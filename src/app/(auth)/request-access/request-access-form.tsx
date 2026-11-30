@@ -6,6 +6,7 @@ import { useFieldErrors } from "@/components/forms/use-field-errors";
 import { readApiError } from "@/lib/form-errors";
 import { AUTH_INPUT_CLASS, AUTH_LINK_CLASS, AUTH_PRIMARY_CLASS, AuthField, AuthHeading, AuthShell } from "@/components/auth/auth-shell";
 import { accessRequestSchema, REQUESTABLE_ROLES } from "@/lib/access-request-schema";
+import { SelectField } from "@/components/ui/select-field";
 
 function looksLikeCompleteDomain(email: string): boolean {
   const domain = email.split("@")[1];
@@ -135,14 +136,7 @@ export function RequestAccessForm() {
         </AuthField>
 
         <AuthField id={fe.idOf("requestedRole")} label="Role You Need (Optional)" error={fe.errors.requestedRole}>
-          <select {...fe.bind("requestedRole")} className={AUTH_INPUT_CLASS} value={requestedRole} onChange={(e) => setRequestedRole(e.target.value)}>
-            <option value="">Not sure</option>
-            {REQUESTABLE_ROLES.map((r) => (
-              <option key={r.key} value={r.key}>
-                {r.label}
-              </option>
-            ))}
-          </select>
+          <SelectField {...fe.bind("requestedRole")} value={requestedRole} onValueChange={setRequestedRole} options={[{ value: "", label: "Not sure" }, ...REQUESTABLE_ROLES.map((r) => ({ value: r.key, label: r.label }))]} />
         </AuthField>
         <AuthField id={fe.idOf("reason")} label="Why You Need Access (Optional)" error={fe.errors.reason} hint="Up to 300 characters. Please don’t include personal details.">
           <textarea

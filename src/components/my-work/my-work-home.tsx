@@ -11,6 +11,7 @@ import { Chip, HealthPill, type ChipTone } from "@/components/ui/status-pill";
 import { TextLink } from "@/components/ui/text-link";
 import { Banner, Columns, ListGroup, ListRow, Panel, PanelList, PanelRow } from "@/components/ui/panel";
 import { Choice, Drawer, DrawerError, DrawerFooter, DrawerFrame, DrawerHeader, DrawerSection, DrawerText, Field, FIELD_INPUT, FIELD_TEXTAREA, Kv } from "@/components/ui/drawer";
+import { SelectField } from "@/components/ui/select-field";
 import { PageHeader } from "@/components/list/page-header";
 import { useListUrl } from "@/components/list/use-list-url";
 import { dayKey, formatDate, formatDayMonth } from "@/lib/dates";
@@ -574,14 +575,11 @@ function BlockerForm({ t, project, today, onBack, onDone }: { t: MyTask; project
         <textarea value={what} onChange={(e) => setWhat(e.target.value)} maxLength={500} rows={4} required placeholder="e.g. waiting on vendor test data" className={FIELD_TEXTAREA} />
       </Field>
       <Field label="Who can unblock it?" hint={`Someone on ${t.projectName}. They're told too.`}>
-        <select value={who} onChange={(e) => setWho(e.target.value)} className={FIELD_INPUT}>
-          <option value="">Choose a person or team (or leave it to your PM)</option>
-          {(project?.people ?? []).map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.label}
-            </option>
-          ))}
-        </select>
+        <SelectField
+          value={who}
+          onValueChange={setWho}
+          options={[{ value: "", label: "Choose a person or team (or leave it to your PM)" }, ...(project?.people ?? []).map((p) => ({ value: p.id, label: p.label }))]}
+        />
       </Field>
       <Field label="Blocked since" hint="Today or up to 90 days ago.">
         <input type="date" value={since} min={minDay} max={today} onChange={(e) => setSince(e.target.value)} className={cn(FIELD_INPUT, "w-[200px]")} />

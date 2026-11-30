@@ -7,6 +7,7 @@ import { Choice, Field, FIELD_INPUT, FIELD_TEXTAREA, Kv } from "@/components/ui/
 import { Chip, HealthPill, type ChipTone } from "@/components/ui/status-pill";
 import { TEXT_LINK } from "@/components/ui/text-link";
 import { FilterSelect } from "@/components/list/list-toolbar";
+import { SelectField } from "@/components/ui/select-field";
 import { useFieldErrors } from "@/components/forms/use-field-errors";
 import { RatingReasonFormSchema } from "@/lib/rating-reason-schema";
 import { FOCUS, PRIMARY, SECONDARY } from "@/lib/surface";
@@ -37,7 +38,6 @@ const GATE_TONE_CLASS: Record<ChipTone, string> = {
   teal: "bg-[var(--ds-tealw)] text-[var(--ds-teal-text)]",
   muted: "bg-[var(--ds-mutedw)] text-[var(--ds-ink3)]",
 };
-const SMALL_SELECT = `h-7 rounded-[var(--ds-radius-compact)] border border-[var(--ds-line)] bg-[var(--ds-card)] px-2 text-[12px] font-semibold text-[var(--ds-ink)] ${FOCUS}`;
 const PILL_BTN = `inline-flex items-center gap-1 rounded-full border border-[var(--ds-line)] bg-[var(--ds-card)] px-2 py-0.5 text-[11px] font-semibold text-[var(--ds-ink2)] transition-colors hover:border-[var(--ds-brand)] hover:text-[var(--ds-brand-ink)] disabled:opacity-40 disabled:hover:border-[var(--ds-line)] disabled:hover:text-[var(--ds-ink2)] ${FOCUS}`;
 const MENU = "min-w-[180px] rounded-[12px] bg-[var(--ds-card)] p-1.5 text-[var(--ds-ink)] shadow-[var(--ds-shadow-menu)] ring-1 ring-[var(--ds-line)]";
 const MENU_ITEM = "rounded-[8px] px-[9px] py-[7px] pr-8 text-[12.5px] data-checked:bg-[var(--ds-brand-wash)] data-checked:font-bold data-checked:text-[var(--ds-brand-ink)]";
@@ -270,24 +270,26 @@ export function UpdateCard({
               {raidLines(c).map((line) => (
                 <li key={line} className="flex items-start justify-between gap-3">
                   <span className="min-w-0 text-[12.5px] text-[var(--ds-ink)]">{line}</span>
-                  <select
+                  <SelectField
                     aria-label={`Record "${line.slice(0, 40)}"`}
+                    size="sm"
+                    className="w-auto flex-none"
                     value={c.raid[line] ?? ""}
-                    onChange={(e) =>
+                    onValueChange={(v) =>
                       onPatch((x) => {
                         const raid = { ...x.raid };
-                        if (e.target.value === "risk" || e.target.value === "issue" || e.target.value === "blocker") raid[line] = e.target.value;
+                        if (v === "risk" || v === "issue" || v === "blocker") raid[line] = v;
                         else delete raid[line];
                         return { ...x, raid };
                       })
                     }
-                    className={cn(FIELD_INPUT, "w-auto flex-none py-1 text-[12px]")}
-                  >
-                    <option value="">Don&apos;t record</option>
-                    <option value="risk">Raise as risk</option>
-                    <option value="issue">Raise as issue</option>
-                    <option value="blocker">Raise as blocker</option>
-                  </select>
+                    options={[
+                      { value: "", label: "Don't record" },
+                      { value: "risk", label: "Raise as risk" },
+                      { value: "issue", label: "Raise as issue" },
+                      { value: "blocker", label: "Raise as blocker" },
+                    ]}
+                  />
                 </li>
               ))}
             </ul>
@@ -345,13 +347,7 @@ export function UpdateCard({
                             return (
                               <label key={k} className={cn("inline-flex items-center gap-1.5 rounded-[var(--ds-radius-compact)] bg-[var(--ds-surface2)] py-0.5 pl-2 pr-0.5 text-[12px] text-[var(--ds-ink2)]", ch && "ring-2 ring-inset ring-[var(--ds-brand)]")} title={`${mod.name}${ch ? ` · was ${MODULE_STATE_LABEL[b.state]}` : ""}${src ? ` · file: ${src}` : ""}${v.note ? ` · ${v.note}` : ""}`}>
                                 {mod.name}
-                                <select value={v.state} onChange={(e) => onPatch((x) => ({ ...x, modules: { ...x.modules, [k]: { ...x.modules[k]!, state: e.target.value as InstanceState } } }))} aria-label={`${mod.name}${m ? ` in ${m.name}` : ""} state`} className={SMALL_SELECT}>
-                                  {MODULE_STATES.map((s) => (
-                                    <option key={s} value={s}>
-                                      {MODULE_STATE_LABEL[s]}
-                                    </option>
-                                  ))}
-                                </select>
+                                <SelectField size="sm" className="w-auto" value={v.state} onValueChange={(val) => onPatch((x) => ({ ...x, modules: { ...x.modules, [k]: { ...x.modules[k]!, state: val as InstanceState } } }))} aria-label={`${mod.name}${m ? ` in ${m.name}` : ""} state`} options={MODULE_STATES.map((s) => ({ value: s, label: MODULE_STATE_LABEL[s] }))} />
                               </label>
                             );
                           })}
@@ -401,14 +397,7 @@ function StageReadingRow({ p, base, c, tenantName, teaching, onStage, onTeach }:
             </span>
           )}
         </span>
-        <select value={c.stageGateName === undefined ? (reading?.gateName ?? "") : (c.stageGateName ?? "")} onChange={(e) => onStage(e.target.value || null)} aria-label={`Gate for the stage of ${p.catalog.name}`} className={SMALL_SELECT}>
-          <option value="">Not a gate</option>
-          {p.catalog.gates.map((g) => (
-            <option key={g.checkpointId} value={g.name}>
-              {g.name}
-            </option>
-          ))}
-        </select>
+        <SelectField size="sm" className="w-auto" value={c.stageGateName === undefined ? (reading?.gateName ?? "") : (c.stageGateName ?? "")} onValueChange={(v) => onStage(v || null)} aria-label={`Gate for the stage of ${p.catalog.name}`} options={[{ value: "", label: "Not a gate" }, ...p.catalog.gates.map((g) => ({ value: g.name, label: g.name }))]} />
         {reading?.state && reading.gateName && <span className="text-[var(--ds-ink3)]">{GATE_STATE_LABEL[reading.state].toLowerCase()}, earlier gates done</span>}
       </div>
       {reading?.gateName && clauses.length > 0 && (

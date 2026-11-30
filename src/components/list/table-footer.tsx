@@ -1,10 +1,11 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { PAGE_SIZES, pageWindow, type PageInfo, type PageSize } from "@/lib/list-state";
-import { CARD, FIELD_FOCUS, FOCUS } from "@/lib/surface";
+import { CARD, FOCUS } from "@/lib/surface";
 import { cn } from "@/lib/utils";
+import { SelectField } from "@/components/ui/select-field";
 
 /**
  * UX5 (L2/L3) + design spec v2 (docs/08 § Table, Pager): the table card holds only the table,
@@ -47,21 +48,7 @@ export function TableFooter({
       <div className="flex flex-wrap items-center gap-1.5">
         <label className="mr-2 inline-flex items-center gap-1.5">
           Rows
-          <span className="relative inline-flex">
-            <select
-              value={size}
-              aria-label="Rows per page"
-              onChange={(e) => onSize(Number(e.target.value) as PageSize)}
-              className={`h-[var(--ds-control-h-compact)] appearance-none rounded-[var(--ds-radius-pager)] border border-[var(--ds-line)] bg-[var(--ds-card)] pl-2 pr-6 text-[12px] font-semibold text-[var(--ds-ink)] ${FIELD_FOCUS}`}
-            >
-              {PAGE_SIZES.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
-            <ChevronDown className="pointer-events-none absolute right-1.5 top-1/2 size-3 -translate-y-1/2 text-[var(--ds-ink3)]" aria-hidden />
-          </span>
+          <SelectField size="sm" className="w-auto" value={String(size)} aria-label="Rows per page" onValueChange={(v) => onSize(Number(v) as PageSize)} options={PAGE_SIZES.map((s) => ({ value: String(s), label: String(s) }))} />
         </label>
         <button type="button" aria-label="Previous page" className={cn(PAGE_BTN, PAGE_OFF)} disabled={single || page <= 1} onClick={() => onPage(page - 1)}>
           <ChevronLeft className="size-3.5" aria-hidden />

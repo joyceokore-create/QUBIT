@@ -5,9 +5,10 @@ import { useRouter } from "next/navigation";
 import { useAdminMutation } from "@/components/admin/use-admin-mutation";
 import { Chip, OptionCard, WizardCard, WizardShell } from "@/components/wizard/wizard-shell";
 import { Input } from "@/components/ui/input";
+import { SelectField } from "@/components/ui/select-field";
 import { FieldError } from "@/components/ui/drawer";
 import { useFieldErrors } from "@/components/forms/use-field-errors";
-import { FIELD_INVALID, TROW } from "@/lib/surface";
+import { TROW } from "@/lib/surface";
 import { PORTFOLIO_WIZARD_FIELD_STEP, PortfolioWizardFormSchema } from "@/lib/portfolio-wizard-schema";
 import { draftKey, nextStep, prevStep, type WizardStep } from "@/lib/wizard";
 
@@ -220,22 +221,15 @@ export function PortfolioWizard({
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
                 <label htmlFor="pf-ownerId" className="text-[11px] font-semibold tracking-[0.6px] text-[var(--ink4)] uppercase">Owner</label>
-                <select
+                <SelectField
                   id="pf-ownerId"
                   value={d.ownerId}
-                  onChange={(e) => set({ ownerId: e.target.value })}
+                  onValueChange={(v) => set({ ownerId: v })}
                   aria-invalid={fe.errors.ownerId ? true : undefined}
                   aria-describedby={fe.errors.ownerId ? "pf-ownerId-error" : undefined}
-                  className={`mt-1.5 h-9 w-full rounded-lg border border-input bg-background px-3 text-sm ${FIELD_INVALID}`}
-                >
-                  <option value="">— none yet —</option>
-                  {owners.map((o) => (
-                    <option key={o.id} value={o.id}>
-                      {o.name}
-                      {o.id === selfId ? " (me)" : ""}
-                    </option>
-                  ))}
-                </select>
+                  className="mt-1.5"
+                  options={[{ value: "", label: "— none yet —" }, ...owners.map((o) => ({ value: o.id, label: `${o.name}${o.id === selfId ? " (me)" : ""}` }))]}
+                />
                 {fe.errors.ownerId ? (
                   <div className="mt-1"><FieldError id="pf-ownerId-error">{fe.errors.ownerId}</FieldError></div>
                 ) : (

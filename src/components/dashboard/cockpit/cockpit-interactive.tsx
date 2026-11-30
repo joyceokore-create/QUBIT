@@ -8,6 +8,7 @@ import { LEVEL_LABEL } from "@/lib/dashboard-level";
 import { DENSITY_EVENT, DENSITY_KEY } from "@/lib/density";
 import { DIMENSIONS } from "@/server/rag-dimensions";
 import { RagChip, DimensionSquares, Freshness, RiskList, MarketMatrix } from "./primitives";
+import { SelectField } from "@/components/ui/select-field";
 
 interface Props {
   level: DashboardLevel;
@@ -170,24 +171,23 @@ export function CockpitInteractive({ level, allowed, projects, portfolios, scope
           </div>
         )}
         {portfolios.length > 1 && (
-          <select
+          <SelectField
             aria-label="Portfolio scope"
+            size="sm"
+            className="w-auto"
             value={scope}
-            onChange={(e) => setParam("scope", e.target.value)}
-            className="rounded-lg border border-[var(--hair)] bg-[var(--wash2)] px-2.5 py-1.5 text-[13px] text-[var(--qink)] outline-none"
-          >
-            <option value="all">All portfolios</option>
-            {portfolios.map((p) => <option key={p} value={p}>{p}</option>)}
-          </select>
+            onValueChange={(v) => setParam("scope", v)}
+            options={[{ value: "all", label: "All portfolios" }, ...portfolios.map((p) => ({ value: p, label: p }))]}
+          />
         )}
-        <select
+        <SelectField
           aria-label="Trend period"
+          size="sm"
+          className="w-auto"
           value={period}
-          onChange={(e) => setParam("period", e.target.value, e.target.value === "8w")}
-          className="rounded-lg border border-[var(--hair)] bg-[var(--wash2)] px-2.5 py-1.5 text-[13px] text-[var(--qink)] outline-none"
-        >
-          {Object.entries(PERIOD_LABEL).map(([v, label]) => <option key={v} value={v}>{label}</option>)}
-        </select>
+          onValueChange={(v) => setParam("period", v, v === "8w")}
+          options={Object.entries(PERIOD_LABEL).map(([v, label]) => ({ value: v, label }))}
+        />
         <input
           type="search"
           value={query}

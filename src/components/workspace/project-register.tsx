@@ -211,13 +211,13 @@ function RisksSection({
               <Input {...fe.bind("title")} aria-label="Risk" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Raise a risk…" className="h-8 text-xs" onKeyDown={(e) => e.key === "Enter" && raise()} />
               {fe.errors.title && <FieldError id={`${fe.idOf("title")}-error`}>{fe.errors.title}</FieldError>}
             </div>
-            <Select value={probability} onValueChange={(v) => v && setProbability(v)}>
+            <Select value={probability} onValueChange={(v) => v && setProbability(v)} items={SCALE.map((n) => ({ value: n, label: `P ${n}` }))}>
               <SelectTrigger className="h-8 w-[90px] text-[11px]" aria-label="Probability"><SelectValue /></SelectTrigger>
               <SelectContent>
                 {SCALE.map((n) => <SelectItem key={n} value={n}>P {n}</SelectItem>)}
               </SelectContent>
             </Select>
-            <Select value={impact} onValueChange={(v) => v && setImpact(v)}>
+            <Select value={impact} onValueChange={(v) => v && setImpact(v)} items={SCALE.map((n) => ({ value: n, label: `I ${n}` }))}>
               <SelectTrigger className="h-8 w-[90px] text-[11px]" aria-label="Impact"><SelectValue /></SelectTrigger>
               <SelectContent>
                 {SCALE.map((n) => <SelectItem key={n} value={n}>I {n}</SelectItem>)}

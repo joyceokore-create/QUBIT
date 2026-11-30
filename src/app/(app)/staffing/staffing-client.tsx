@@ -2,13 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { RaiseRequestFormSchema, DeclineFormSchema } from "@/lib/staffing-schema";
-import { FIELD_INVALID, THEAD, TROW } from "@/lib/surface";
+import { THEAD, TROW } from "@/lib/surface";
 import { useFieldErrors } from "@/components/forms/use-field-errors";
 import { useAdminMutation } from "@/components/admin/use-admin-mutation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FieldError } from "@/components/ui/drawer";
 import { PROJECT_ROLES } from "@/lib/roles";
+import { SelectField } from "@/components/ui/select-field";
 
 interface RequestRow {
   id: string;
@@ -40,7 +41,6 @@ interface BenchRow {
 }
 
 const LABEL = "text-[11px] font-semibold tracking-[0.6px] text-[var(--ink4)] uppercase";
-const SELECT = "mt-1.5 h-9 w-full rounded-lg border border-input bg-background px-3 text-sm";
 const fmt = (iso: string) =>
   new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 // DM1.73 — sensible default ask window: today → +8 weeks (a typical staffing horizon).
@@ -142,23 +142,12 @@ export function StaffingClient({
           <div className="mt-3 grid gap-3 sm:grid-cols-5">
             <div className="sm:col-span-2">
               <label htmlFor={fe.idOf("projectId")} className={LABEL}>Project</label>
-              <select {...fe.bind("projectId")} value={projectId} onChange={(e) => setProjectId(e.target.value)} className={`${SELECT} ${FIELD_INVALID}`}>
-                <option value="">— pick —</option>
-                {projects.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.code} · {p.name}
-                  </option>
-                ))}
-              </select>
+              <SelectField {...fe.bind("projectId")} className="mt-1.5" value={projectId} onValueChange={setProjectId} options={[{ value: "", label: "— pick —" }, ...projects.map((p) => ({ value: p.id, label: `${p.code} · ${p.name}` }))]} />
               {fe.errors.projectId && <div className="mt-1.5"><FieldError id={`${fe.idOf("projectId")}-error`}>{fe.errors.projectId}</FieldError></div>}
             </div>
             <div>
               <span className={LABEL}>Role</span>
-              <select value={role} onChange={(e) => setRole(e.target.value)} className={SELECT}>
-                {PROJECT_ROLES.map((r) => (
-                  <option key={r}>{r}</option>
-                ))}
-              </select>
+              <SelectField className="mt-1.5" value={role} onValueChange={setRole} options={PROJECT_ROLES.map((r) => ({ value: r, label: r }))} />
             </div>
             <div>
               <span className={LABEL}>Allocation %</span>

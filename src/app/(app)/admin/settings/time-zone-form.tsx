@@ -9,7 +9,8 @@ import { Banner, Panel } from "@/components/ui/panel";
 import { useFieldErrors } from "@/components/forms/use-field-errors";
 import { readApiError } from "@/lib/form-errors";
 import { TimeZoneBodySchema } from "@/lib/time-zone-schema";
-import { Field, FIELD_INPUT } from "@/components/ui/drawer";
+import { Field } from "@/components/ui/drawer";
+import { SelectField } from "@/components/ui/select-field";
 
 /** The IANA zones this browser knows (Africa/Nairobi first: Riverbank's default). */
 function zones(current: string): string[] {
@@ -61,13 +62,7 @@ export function TimeZoneForm({ current }: { current: string }) {
       <form onSubmit={save} className="flex flex-col gap-3" noValidate>
         {error && <Banner tone="bad">{error}</Banner>}
         <Field label="Time Zone" htmlFor={fe.idOf("timeZone")} error={fe.errors.timeZone} hint={`It is ${preview} there now.`}>
-          <select {...fe.bind("timeZone")} value={value} onChange={(e) => setValue(e.target.value)} className={`${FIELD_INPUT} max-w-[360px]`}>
-            {options.map((z) => (
-              <option key={z} value={z}>
-                {z.replace(/_/g, " ")}
-              </option>
-            ))}
-          </select>
+          <SelectField {...fe.bind("timeZone")} value={value} onValueChange={setValue} className="max-w-[360px]" options={options.map((z) => ({ value: z, label: z.replace(/_/g, " ") }))} />
         </Field>
         <div>
           <button type="submit" disabled={busy} className={PRIMARY}>

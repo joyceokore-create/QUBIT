@@ -332,7 +332,7 @@ function AddDialog({ projectId, onClose, onAdded }: { projectId: string; onClose
                 <Input {...fe.bind("title")} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Title, e.g. Field Sales BRD" />
               </Field>
             </div>
-            <Select value={kind} onValueChange={(v) => v && setKind(v)}>
+            <Select value={kind} onValueChange={(v) => v && setKind(v)} items={KINDS.map((k) => ({ value: k, label: k }))}>
               <SelectTrigger className="w-[120px]"><SelectValue /></SelectTrigger>
               <SelectContent>{KINDS.map((k) => <SelectItem key={k} value={k}>{k}</SelectItem>)}</SelectContent>
             </Select>

@@ -7,9 +7,10 @@ import { useAdminMutation } from "@/components/admin/use-admin-mutation";
 import { Chip, OptionCard, WizardCard, WizardShell } from "@/components/wizard/wizard-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SelectField } from "@/components/ui/select-field";
 import { FieldError } from "@/components/ui/drawer";
 import { useFieldErrors } from "@/components/forms/use-field-errors";
-import { FIELD_INVALID, TROW } from "@/lib/surface";
+import { TROW } from "@/lib/surface";
 import { ProjectWizardFormSchema } from "@/lib/project-wizard-schema";
 import { assignmentWarnings } from "@/lib/capacity";
 import { PROJECT_ROLES } from "@/lib/roles";
@@ -138,7 +139,6 @@ function codePreview(name: string): string {
 }
 
 const LABEL = "text-[11px] font-semibold tracking-[0.6px] text-[var(--ink4)] uppercase";
-const SELECT = `mt-1.5 h-9 w-full rounded-lg border border-input bg-background px-3 text-sm ${FIELD_INVALID}`;
 
 /** Server-reported field → the step it sits on (docs/08 § Errors: a Create rejection jumps back to it). */
 function stepOfField(field: string): number {
@@ -442,39 +442,25 @@ export function ProjectWizard({
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <div>
               <label htmlFor={fe.idOf("portfolioId")} className={LABEL}>Portfolio</label>
-              <select
+              <SelectField
                 {...fe.bind("portfolioId")}
                 value={d.portfolioId}
-                onChange={(e) => set({ portfolioId: e.target.value, programmeId: "", marketsTouched: false, marketIds: [] })}
-                className={SELECT}
-              >
-                <option value="">— pick a portfolio —</option>
-                {portfolios.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name} ({p.category})
-                  </option>
-                ))}
-              </select>
+                onValueChange={(v) => set({ portfolioId: v, programmeId: "", marketsTouched: false, marketIds: [] })}
+                className="mt-1.5"
+                options={[{ value: "", label: "— pick a portfolio —" }, ...portfolios.map((p) => ({ value: p.id, label: `${p.name} (${p.category})` }))]}
+              />
               <Err fe={fe} field="portfolioId" />
             </div>
             <div>
               <label htmlFor={fe.idOf("programmeId")} className={LABEL}>Programme (Optional)</label>
-              <select
+              <SelectField
                 {...fe.bind("programmeId")}
                 value={d.programmeId}
-                onChange={(e) => set({ programmeId: e.target.value })}
-                className={SELECT}
+                onValueChange={(v) => set({ programmeId: v })}
+                className="mt-1.5"
                 disabled={!d.portfolioId}
-              >
-                <option value="">— none —</option>
-                {programmes
-                  .filter((pg) => pg.portfolioId === d.portfolioId)
-                  .map((pg) => (
-                    <option key={pg.id} value={pg.id}>
-                      {pg.name}
-                    </option>
-                  ))}
-              </select>
+                options={[{ value: "", label: "— none —" }, ...programmes.filter((pg) => pg.portfolioId === d.portfolioId).map((pg) => ({ value: pg.id, label: pg.name }))]}
+              />
               <Err fe={fe} field="programmeId" />
             </div>
           </div>
@@ -624,19 +610,14 @@ export function ProjectWizard({
                         {u.flag ? `${u.flag} ` : ""}
                         {u.code}
                       </span>
-                      <select
+                      <SelectField
                         value={d.instanceLeads[id] ?? ""}
-                        onChange={(e) => set({ instanceLeads: { ...d.instanceLeads, [id]: e.target.value } })}
-                        className="h-7 rounded-[7px] border border-[var(--input)] bg-background px-2 text-[11.5px] text-foreground"
+                        onValueChange={(v) => set({ instanceLeads: { ...d.instanceLeads, [id]: v } })}
+                        size="sm"
+                        className="w-auto"
                         aria-label={`${u.code} lead`}
-                      >
-                        <option value="">Lead later</option>
-                        {people.map((p) => (
-                          <option key={p.userId} value={p.userId}>
-                            {p.name}
-                          </option>
-                        ))}
-                      </select>
+                        options={[{ value: "", label: "Lead later" }, ...people.map((p) => ({ value: p.userId, label: p.name }))]}
+                      />
                     </label>
                   );
                 })}
@@ -687,22 +668,24 @@ export function ProjectWizard({
                     <div className="grid items-end gap-2 sm:grid-cols-[1fr_150px_80px_110px_110px_32px]">
                       <div>
                         <label htmlFor={fe.idOf(`team.${i}.userId`)} className={LABEL}>Person</label>
-                        <select id={fe.idOf(`team.${i}.userId`)} value={row.userId} onChange={(e) => setRow(i, { userId: e.target.value })} className={SELECT}>
-                          <option value="">— unfilled → resource request —</option>
-                          {people.map((pp) => (
-                            <option key={pp.userId} value={pp.userId} disabled={d.team.some((t, j) => j !== i && t.userId === pp.userId)}>
-                              {pp.name} · {pp.totalPct}% booked{pp.onLeaveUntil ? " · on leave" : ""}
-                            </option>
-                          ))}
-                        </select>
+                        <SelectField
+                          id={fe.idOf(`team.${i}.userId`)}
+                          value={row.userId}
+                          onValueChange={(v) => setRow(i, { userId: v })}
+                          className="mt-1.5"
+                          options={[
+                            { value: "", label: "— unfilled → resource request —" },
+                            ...people.map((pp) => ({
+                              value: pp.userId,
+                              label: `${pp.name} · ${pp.totalPct}% booked${pp.onLeaveUntil ? " · on leave" : ""}`,
+                              disabled: d.team.some((t, j) => j !== i && t.userId === pp.userId),
+                            })),
+                          ]}
+                        />
                       </div>
                       <div>
                         <span className={LABEL}>Role Hat</span>
-                        <select value={row.role} onChange={(e) => setRow(i, { role: e.target.value })} className={SELECT}>
-                          {PROJECT_ROLES.map((r) => (
-                            <option key={r}>{r}</option>
-                          ))}
-                        </select>
+                        <SelectField value={row.role} onValueChange={(v) => setRow(i, { role: v })} className="mt-1.5" options={PROJECT_ROLES.map((r) => ({ value: r, label: r }))} />
                       </div>
                       <div>
                         <label htmlFor={fe.idOf(`team.${i}.allocationPct`)} className={LABEL}>Alloc %</label>

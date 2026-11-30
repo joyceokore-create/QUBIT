@@ -163,7 +163,7 @@ export function EditProjectDialog({ project, onUpdated }: EditProjectDialogProps
           <div className="flex gap-3">
             <div className="flex flex-1 flex-col gap-1.5">
               <span className="text-sm font-medium text-ink-2">Status</span>
-              <Select value={status} onValueChange={(v) => setStatus(v ?? status)}>
+              <Select value={status} onValueChange={(v) => setStatus(v ?? status)} items={STATUSES.map((s) => ({ value: s, label: s }))}>
                 <SelectTrigger className="w-full">
                   <SelectValue />
                 </SelectTrigger>
@@ -179,7 +179,7 @@ export function EditProjectDialog({ project, onUpdated }: EditProjectDialogProps
             </div>
             <div className="flex flex-1 flex-col gap-1.5">
               <span className="text-sm font-medium text-ink-2">Priority</span>
-              <Select value={priority} onValueChange={(v) => setPriority(v ?? priority)}>
+              <Select value={priority} onValueChange={(v) => setPriority(v ?? priority)} items={PRIORITIES.map((p) => ({ value: p, label: p }))}>
                 <SelectTrigger className="w-full">
                   <SelectValue />
                 </SelectTrigger>
