@@ -103,10 +103,13 @@ export function header(title: string, brandColor: string, subtitle?: string | nu
   }</div></div></header>`;
 }
 
+/** The classification every report carries: page 1's details line and every page's footer. */
+export const CLASSIFICATION = "Internal and Confidential";
+
 /** The grey details line under the header: "Date: 30 November 2026   Classification: Internal and Confidential". */
 export function details(date: Date, timeZone: string): string {
   const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone }).format(date);
-  return `<div class="meta"><span>Date: ${esc(day)}</span><span>Classification: Internal and Confidential</span></div>`;
+  return `<div class="meta"><span>Date: ${esc(day)}</span><span>Classification: ${CLASSIFICATION}</span></div>`;
 }
 
 export interface Notice {
@@ -249,8 +252,8 @@ export interface LabReport {
 }
 
 /** Header → details line (date, classification) → RAG key → attention notice → panels →
- * sections, plus the footer spec. The classification lives in the details line, so there is
- * no separate confidentiality notice. */
+ * sections, plus the footer spec. The classification is in the details line on page 1 and leads
+ * the footer on every page (designer, 30 Nov 2026), so there is no separate notice. */
 export function labReport(r: LabReport): { html: string; spec: RenderPdfOptions } {
   const body = [
     header(r.title, r.brandColor, r.subtitle),
@@ -260,5 +263,5 @@ export function labReport(r: LabReport): { html: string; spec: RenderPdfOptions 
     summaryPanels(r.info, r.status, { oneRow: r.panelsOneRow }),
     ...r.sections,
   ].join("");
-  return { html: labDocument(r.docTitle, r.orientation, body), spec: printSpec(r.orientation, footer(r.source, r.generatedAt, r.timeZone)) };
+  return { html: labDocument(r.docTitle, r.orientation, body), spec: printSpec(r.orientation, footer(`${CLASSIFICATION} · ${r.source}`, r.generatedAt, r.timeZone)) };
 }

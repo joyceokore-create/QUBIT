@@ -58,6 +58,11 @@ describe("project one-pagers", () => {
     // The classification sits in the grey details line under the header (no separate notice).
     expect(html).toContain("Classification: Internal and Confidential");
     expect(html).not.toContain("Report Date");
+    // …and leads the footer, which Chromium repeats on every page.
+    expect(spec.footerTemplate).toContain("Internal and Confidential · ");
+    // The footer's style attribute stays intact (the font list once closed it early, so the
+    // footer lost its 8px size and printed unreadably small).
+    expect(spec.footerTemplate).toMatch(/^<div style="[^"]*font-size:8px;[^"]*">/);
     // D14: the Build-only one-pager is A4 portrait; the page chip comes from Chromium's footer.
     expect(spec).toMatchObject({ format: "A4", landscape: false });
     expect(spec.footerTemplate).toContain('class="pageNumber"');

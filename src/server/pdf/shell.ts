@@ -154,10 +154,13 @@ export function labDocument(title: string, orientation: Orientation, body: strin
 }
 
 /** Chromium's footer is its own document: inline styles, explicit font-size, system fonts,
+ * and the text allowed to wrap (min-width 0) so a long footer wraps instead of being shrunk.
+ * The font list goes in with single quotes: PRINT_FONT's double quotes ("Noto Sans") used to close
+ * the style attribute early, dropping every footer style (Chromium then drew it tiny);
  * and print-color-adjust on the chip or its grey fill is dropped. Chromium fills the
  * pageNumber / totalPages spans per page. */
 export function footerTemplate(source: string, asOf: string): string {
-  return `<div style="font-family:${PRINT_FONT};font-size:8px;color:${INK.muted};width:100%;padding:0 ${PAGE_MARGIN.left};box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:24px"><span>${esc(source)} · As of ${esc(asOf)}</span><span style="flex:none;background:${INK.panel};color:${INK.text};border-radius:999px;padding:2px 9px;font-weight:600;-webkit-print-color-adjust:exact;print-color-adjust:exact"><span class="pageNumber"></span> of <span class="totalPages"></span></span></div>`;
+  return `<div style="font-family:${PRINT_FONT.replace(/"/g, "'")};font-size:8px;color:${INK.muted};width:100%;padding:0 ${PAGE_MARGIN.left};box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:24px"><span style="flex:1 1 auto;min-width:0">${esc(source)} · As of ${esc(asOf)}</span><span style="flex:none;background:${INK.panel};color:${INK.text};border-radius:999px;padding:2px 9px;font-weight:600;-webkit-print-color-adjust:exact;print-color-adjust:exact"><span class="pageNumber"></span> of <span class="totalPages"></span></span></div>`;
 }
 
 export function printSpec(orientation: Orientation, footer: string): RenderPdfOptions {
