@@ -123,7 +123,7 @@ const css = (orientation: Orientation) => `
   .t td { padding: 6px 9px; border-bottom: 1px solid ${INK.hair}; vertical-align: top; color: ${INK.body}; overflow-wrap: anywhere; }
   .t th.r, .t td.r { text-align: right; }
   .t td.g { padding-top: 8px; font-size: 9.5px; font-weight: 700; color: ${INK.muted}; text-transform: uppercase; letter-spacing: .06em; border-bottom: 1px solid ${INK.rule}; }
-  .t .sub { display: block; font-size: 9.5px; color: ${INK.muted}; }
+  .t .sub { display: block; font-size: 10px; color: ${INK.muted}; }
   .t .m { font-weight: 700; color: ${INK.text}; }
   /* Designer, 30 Nov 2026: a RAG cell is filled solid in its status colour with the word in
      white bold capitals, centred (ragCell() in blocks.ts). The TONE fills keep white text at
