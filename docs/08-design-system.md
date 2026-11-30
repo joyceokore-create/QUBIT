@@ -80,7 +80,10 @@ and the `Tabs` default variant; class constants `TAB`, `TAB_ACTIVE`, `TAB_ACTIVE
 
 **Inputs (U2).** Every input has a label above it and a placeholder inside that gives a short
 example. Rules and format requirements go in helper text under the field, never only in the
-placeholder. Placeholder text meets 4.5:1.
+placeholder. Placeholder text meets 4.5:1. Wording (30 Nov 2026): examples start with **"e.g."**
+("e.g. Digital Banking"); a value copied from another system says what to paste, with no sample
+value ("Paste the client secret"); guidance that isn't an example is a plain sentence ("What will
+reduce the risk"). Every text field has one.
 
 **Status words and stage colours (D8a, U4).** Health reads **On track / At risk / Off track**
 (never "Green / Amber / Red" as the label), always as a word, on a 12% wash of its ink:
@@ -340,6 +343,36 @@ the four-square mark). "or" divider 12 ink3 with line rules. Links 12.5/600 bran
 boxes, gap 8, 48px tall, radius 10, line border, 20/700; current box brand border + 3px
 brand-wash ring. Password checklist: 2 columns, gap 6, 12 ink3, met = ok-text + check. Footer
 12 ink3, space-between ("Riverbank Group" · "Help · Privacy").
+
+**Dropdowns (30 Nov 2026).** Never a browser-default `<select>`: forms use `SelectField`
+(`components/ui/select-field.tsx`), a drop-in that takes the same string values and the
+`useFieldErrors` binding; custom layouts use `ui/select.tsx`. Field: a text field (36px, line
+border, radius 10, ink focus, red when invalid) with the chevron inset 11px from the right, turning
+while open. Menu: the filter-chip menu — card, radius 12, padding 6, hairline ring,
+`--ds-shadow-menu`, opens below the field; options 12.5, padding 7×9, radius 8; hover surface2 +
+600 ink; the chosen option brand-wash + 600 brand-ink + check. `size="sm"` (28px, 12px/600) in
+toolbars, table cells and table footers. Option labels are plain sentence case ("No owner yet",
+"Pick a project"), never wrapped in dashes; a disabled `""` option is a prompt and shows as the
+placeholder.
+
+**Table rows (30 Nov 2026).** Rows that open something take `TROW_HOVER` (surface2 with 10px
+rounded ends like the header band; the row's dotted rule hides while hovered) and end in a grey
+chevron column (`RowOpenHead` / `RowOpenCell`, `components/list/row-open.tsx`). Codes never wrap.
+
+**Report PDFs (30 Nov 2026).** Header (logo │ title + subtitle) over a 2px rule in the tenant's
+brand colour; then a grey details line, "Date: 30 November 2026 · Classification: Internal and
+Confidential" (no separate confidentiality notice); then, on RAG reports, the RAG key in QUBIT's
+meanings — Green (on track) · Amber (at risk) · Red (off track), grey Not rated only when a row is
+unrated; attention notices (Draft, Needs a decision) after that. Summary panels are
+label-over-value grids (information up to 3 columns, status in two rows; custom reports put each
+card on one line). Table status words are solid pills in `RAG_FILL` with white bold capitals,
+10px (GREEN / AMBER / RED on the roll-up; ON TRACK / AT RISK / PLANNING … on custom reports), a
+"computed" line 10px/500 ink3 centred beneath; project and stage names 700. The in-app preview of
+the same table uses the soft chip instead. Status words → colour come from one place,
+`statusBadge()` in `lib/status-words.ts` (On track / Completed green, At risk / Blocked amber, Off
+track / Overdue red, Planning / In progress blue, Not started / Cancelled grey). Amber pills use
+`#d97706` with white text — 3.2:1, below AA, kept as a deliberate choice; dark text on the same
+amber is the accessible alternative (5.1:1).
 
 **Responsive.** Below 1024px: rail stacks under the main column; KPI row 2 columns (1 below
 640px); sidebar off-canvas; drawers full width; toolbar wraps with search full width.
