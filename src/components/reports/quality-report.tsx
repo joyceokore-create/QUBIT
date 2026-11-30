@@ -4,6 +4,9 @@ import { CARD, CARD_BG } from "@/lib/surface";
 import { weekLabel, type WeeklyCount } from "@/lib/quality-report";
 import type { TenantContext } from "@/lib/tenant";
 import { getQualityReport } from "@/server/quality-report";
+import { MonthlyQa } from "@/components/reports/monthly-qa";
+import { monthId } from "@/lib/iso-month";
+import { lumiReaderAvailable } from "@/server/status-report/lumi-extract";
 
 /**
  * UX9 (UX plan D13) — Reports › Quality, the Head of QA's tab: critical issues opened per
@@ -11,7 +14,7 @@ import { getQualityReport } from "@/server/quality-report";
  * shown — QUBIT has no test-case results yet — and the tab says so in one line.
  */
 export async function QualityReport({ ctx }: { ctx: TenantContext }) {
-  const report = await getQualityReport(ctx);
+  const [report, lumiReader] = await Promise.all([getQualityReport(ctx), lumiReaderAvailable(ctx)]);
   const n = report.rows.length;
   return (
     <div className="flex flex-col gap-5">
@@ -24,6 +27,7 @@ export async function QualityReport({ ctx }: { ctx: TenantContext }) {
         </div>
         <ExportButton href="/api/reports/quality?format=csv" />
       </div>
+      <MonthlyQa currentMonth={monthId(new Date(), report.timeZone)} lumiReader={lumiReader} />
       <WeeklyCritical weeks={report.weekly} timeZone={report.timeZone} />
       <QualityByProject rows={report.rows} />
     </div>

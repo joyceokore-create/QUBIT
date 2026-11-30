@@ -161,11 +161,11 @@ export async function lumiReaderAvailable(ctx: Pick<TenantContext, "tenantId" | 
   return (await lumiConnection(ctx).catch(() => null)) !== null;
 }
 
-async function logCall(ctx: TenantContext, entry: { usedAi: boolean; model: string; inputTokens?: number; outputTokens?: number; latencyMs: number }) {
+async function logCall(ctx: TenantContext, purpose: string, entry: { usedAi: boolean; model: string; inputTokens?: number; outputTokens?: number; latencyMs: number }) {
   try {
     await withTenant(ctx, (tx) =>
       tx.aiCallLog.create({
-        data: { tenantId: ctx.tenantId, userId: ctx.userId, purpose: EXTRACT_PURPOSE, model: entry.model, usedAi: entry.usedAi, inputTokens: entry.inputTokens ?? 0, outputTokens: entry.outputTokens ?? 0, latencyMs: entry.latencyMs },
+        data: { tenantId: ctx.tenantId, userId: ctx.userId, purpose, model: entry.model, usedAi: entry.usedAi, inputTokens: entry.inputTokens ?? 0, outputTokens: entry.outputTokens ?? 0, latencyMs: entry.latencyMs },
       }),
     );
   } catch {
@@ -192,10 +192,20 @@ function reasonOf(e: unknown): string {
  * Read the file with Lumi. Throws LumiExtractError with a plain reason the preview shows
  * (the rules' result then stands). Logs metrics only — never the file or the answer.
  */
-export async function extractWithLumi(ctx: TenantContext, input: { buf: Buffer; fileName: string; format: ReportFormat }, conn?: LumiConnection | null): Promise<LumiExtraction> {
+/**
+ * One Lumi general-task reading of a file — shared by the status report and the monthly QA
+ * report. Uploads the file, runs `message` asking for `schema` (inline, or JSON as text with
+ * LUMI_INLINE_SCHEMA=0), deletes the conversation, logs metrics only under `purpose` (and its
+ * daily cap). Answers Lumi's JSON value; throws LumiExtractError with a plain reason.
+ */
+export async function runLumiExtraction(
+  ctx: TenantContext,
+  input: { buf: Buffer; fileName: string; format: ReportFormat; message: string; schema: unknown; purpose: string },
+  conn?: LumiConnection | null,
+): Promise<{ value: unknown; runId: string }> {
   const connection = conn === undefined ? await lumiConnection(ctx).catch(() => null) : conn;
   if (!connection) throw new LumiExtractError("Lumi isn't connected for this workspace.");
-  if (await aiCapReached(ctx, EXTRACT_PURPOSE)) throw new LumiExtractError("Today's AI reading allowance is used up; QUBIT read the file with its rules.");
+  if (await aiCapReached(ctx, input.purpose)) throw new LumiExtractError("Today's AI reading allowance is used up; QUBIT read the file with its rules.");
   const started = Date.now();
   let conversationId: string | null = null;
   try {
@@ -203,24 +213,33 @@ export async function extractWithLumi(ctx: TenantContext, input: { buf: Buffer; 
     if (file.status === "rejected") throw new LumiExtractError("Lumi refused the file (it failed Lumi's checks).");
     const inline = process.env.LUMI_INLINE_SCHEMA !== "0";
     const run = await createLumiRun(connection, {
-      message: EXTRACT_MESSAGE,
+      message: input.message,
       file_ids: [file.file_id],
-      output: inline ? { format: "json", schema: EXTRACT_SCHEMA } : { format: "text" },
-      metadata: { purpose: EXTRACT_PURPOSE },
+      output: inline ? { format: "json", schema: input.schema } : { format: "text" },
+      metadata: { purpose: input.purpose },
     }, { deadlineMs: READ_DEADLINE_MS });
     conversationId = run.conversation_id;
-    await logCall(ctx, { usedAi: run.status === "done", model: run.model ?? "lumi", inputTokens: run.usage?.input_tokens, outputTokens: run.usage?.output_tokens, latencyMs: Date.now() - started });
+    await logCall(ctx, input.purpose, { usedAi: run.status === "done", model: run.model ?? "lumi", inputTokens: run.usage?.input_tokens, outputTokens: run.usage?.output_tokens, latencyMs: Date.now() - started });
     if (run.status !== "done") {
       if (run.error?.error) throw new LumiError(run.error.message ?? run.error.error, 422, run.error.error);
       const asked = run.pending?.text?.replace(/\s+/g, " ").trim().slice(0, 200);
       throw new LumiExtractError(run.status.startsWith("needs_") ? `Lumi stopped instead of answering${asked ? `: “${asked}”` : "."}` : "Lumi did not finish reading the file.");
     }
-    const value = inline && run.output.data != null ? run.output.data : jsonFromAnswer(run.output.text ?? "");
-    const { rows, warnings } = rowsFromLumi(value);
-    return { preparedBy: null, reportDate: null, rows, warnings, runId: run.run_id };
+    return { value: inline && run.output.data != null ? run.output.data : jsonFromAnswer(run.output.text ?? ""), runId: run.run_id };
   } catch (e) {
     throw new LumiExtractError(reasonOf(e));
   } finally {
     if (conversationId) await deleteLumiConversation(connection, conversationId).catch(() => undefined);
+  }
+}
+
+/** The status report, read by Lumi into the review's rows. */
+export async function extractWithLumi(ctx: TenantContext, input: { buf: Buffer; fileName: string; format: ReportFormat }, conn?: LumiConnection | null): Promise<LumiExtraction> {
+  const { value, runId } = await runLumiExtraction(ctx, { ...input, message: EXTRACT_MESSAGE, schema: EXTRACT_SCHEMA, purpose: EXTRACT_PURPOSE }, conn);
+  try {
+    const { rows, warnings } = rowsFromLumi(value);
+    return { preparedBy: null, reportDate: null, rows, warnings, runId };
+  } catch (e) {
+    throw new LumiExtractError(reasonOf(e));
   }
 }

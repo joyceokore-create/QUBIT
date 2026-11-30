@@ -261,22 +261,12 @@ export function parseDocx(buf: Buffer): ParsedReport {
 }
 
 // ── Excel ────────────────────────────────────────────────────────────────────────────
-export function parseXlsx(buf: Buffer): ParsedReport {
-  let entries;
-  try {
-    entries = readZip(buf);
-  } catch (e) {
-    if (e instanceof ZipError) throw new ParseError(`Could not open the Excel file: ${e.message}`);
-    throw e;
-  }
+/** Each worksheet as a table of cell strings (shared and inline strings resolved). */
+function xlsxTables(entries: ReturnType<typeof readZip>): string[][][] {
   const sst = entries.get("xl/sharedStrings.xml")?.read().toString("utf8") ?? "";
   const shared = [...sst.matchAll(/<si>([\s\S]*?)<\/si>/g)].map((m) => unescape([...m[1]!.matchAll(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g)].map((t) => t[1]!).join("")));
   const sheets = [...entries.keys()].filter((n) => /^xl\/worksheets\/sheet\d+\.xml$/.test(n)).sort();
-  const warnings: string[] = [];
-  let rows: ParsedRow[] = [];
-  let bodyText = "";
-  let channels = new Map<string, ParsedCell[]>();
-  for (const name of sheets) {
+  return sheets.map((name) => {
     const xml = entries.get(name)!.read().toString("utf8");
     const table: string[][] = [];
     for (const row of xml.matchAll(/<row\b[^>]*>([\s\S]*?)<\/row>/g)) {
@@ -299,6 +289,23 @@ export function parseXlsx(buf: Buffer): ParsedReport {
       }
       if (cells.some((v) => v && v.trim())) table.push(cells.map((v) => v ?? ""));
     }
+    return table;
+  });
+}
+
+export function parseXlsx(buf: Buffer): ParsedReport {
+  let entries;
+  try {
+    entries = readZip(buf);
+  } catch (e) {
+    if (e instanceof ZipError) throw new ParseError(`Could not open the Excel file: ${e.message}`);
+    throw e;
+  }
+  const warnings: string[] = [];
+  let rows: ParsedRow[] = [];
+  let bodyText = "";
+  let channels = new Map<string, ParsedCell[]>();
+  for (const table of xlsxTables(entries)) {
     bodyText += table.map((r) => r.join(" ")).join("\n") + "\n";
     if (!rows.length) rows = rowsFromTable(table, warnings);
     if (channels.size === 0) channels = cellsFromTable(table);
@@ -315,8 +322,9 @@ interface PdfItem {
   y: number;
 }
 
-/** Group positioned text into lines (by y) and columns (by the header's x positions). Pure. */
-export function tableFromPdfItems(items: PdfItem[]): string[][] {
+/** Group positioned text into lines (by y) and columns (by the header's x positions). Pure.
+ * `headerTest` finds the header line (default: the status report's columns). */
+export function tableFromPdfItems(items: PdfItem[], headerTest: (cells: string[]) => boolean = isHeader): string[][] {
   const lines = new Map<number, PdfItem[]>();
   for (const it of items) {
     if (!it.str.trim()) continue;
@@ -324,7 +332,7 @@ export function tableFromPdfItems(items: PdfItem[]): string[][] {
     lines.set(key, [...(lines.get(key) ?? []), it]);
   }
   const ordered = [...lines.entries()].sort(([a], [b]) => b - a).map(([, its]) => its.sort((a, b) => a.x - b.x));
-  const headerLine = ordered.find((its) => isHeader(its.map((i) => i.str)));
+  const headerLine = ordered.find((its) => headerTest(its.map((i) => i.str)));
   if (!headerLine) return ordered.map((its) => [its.map((i) => i.str).join(" ")]);
   const starts = headerLine.map((i) => i.x);
   const colOf = (x: number) => {
@@ -332,7 +340,7 @@ export function tableFromPdfItems(items: PdfItem[]): string[][] {
     for (let i = 1; i < starts.length; i++) if (x >= starts[i]! - 2) c = i;
     return c;
   };
-  const statusCol = headerLine.findIndex((i) => /status|rag/i.test(i.str));
+  const statusCol = headerTest === isHeader ? headerLine.findIndex((i) => /status|rag/i.test(i.str)) : -1;
   const table: string[][] = [];
   let current: string[] | null = null;
   for (const its of ordered.slice(ordered.indexOf(headerLine))) {
@@ -355,7 +363,8 @@ export function tableFromPdfItems(items: PdfItem[]): string[][] {
   return table;
 }
 
-export async function parsePdf(buf: Buffer): Promise<ParsedReport> {
+/** The PDF's positioned text (first 10 pages) and its plain text. */
+async function pdfItems(buf: Buffer): Promise<{ items: PdfItem[]; text: string }> {
   const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
   const task = pdfjs.getDocument({ data: new Uint8Array(buf), useSystemFonts: true });
   const doc = await task.promise;
@@ -373,6 +382,11 @@ export async function parsePdf(buf: Buffer): Promise<ParsedReport> {
     }
   }
   await task.destroy();
+  return { items, text };
+}
+
+export async function parsePdf(buf: Buffer): Promise<ParsedReport> {
+  const { items, text } = await pdfItems(buf);
   const warnings: string[] = [];
   const rows = rowsFromTable(tableFromPdfItems(items), warnings);
   if (!rows.length && !warnings.length) warnings.push("No Project / Status / Update table could be read from the PDF — check the rows carefully or upload the Word file.");
@@ -577,6 +591,44 @@ export function parsePptx(buf: Buffer): ParsedReport {
   });
   if (!rows.length) warnings.push("No slide with a project title was found.");
   return { preparedBy, reportDate, rows, warnings };
+}
+
+/**
+ * Every table in the file as rows of cell text, for readers of other report layouts (the
+ * monthly QA report). Word: each table; Excel: each sheet; PowerPoint: each slide table;
+ * PDF: one table found by `headerTest`. Size limits as the status report.
+ */
+export async function readTables(buf: Buffer, fileName: string, headerTest: (cells: string[]) => boolean): Promise<{ format: ReportFormat; tables: string[][][] }> {
+  if (buf.length > FILE_MAX_BYTES) throw new ParseError("The file is larger than 5 MB.");
+  const format = detectFormat(fileName, buf);
+  try {
+    if (format === "pdf") {
+      const { items } = await pdfItems(buf);
+      return { format, tables: [tableFromPdfItems(items, headerTest)] };
+    }
+    const entries = readZip(buf);
+    if (format === "xlsx") return { format, tables: xlsxTables(entries) };
+    if (format === "docx") {
+      const xml = entries.get("word/document.xml")?.read().toString("utf8");
+      if (!xml) throw new ParseError("Not a Word document (word/document.xml missing).");
+      return {
+        format,
+        tables: [...xml.matchAll(/<w:tbl>[\s\S]*?<\/w:tbl>/g)].map((t) => [...t[0].matchAll(/<w:tr\b[\s\S]*?<\/w:tr>/g)].map((tr) => [...tr[0].matchAll(/<w:tc\b[\s\S]*?<\/w:tc>/g)].map((tc) => docxCellText(tc[0])))),
+      };
+    }
+    const slides = [...entries.keys()].filter((n) => /^ppt\/slides\/slide\d+\.xml$/.test(n)).sort((a, b) => Number(/(\d+)\.xml$/.exec(a)![1]) - Number(/(\d+)\.xml$/.exec(b)![1]));
+    const tables = slides.flatMap((name) =>
+      [...entries.get(name)!.read().toString("utf8").matchAll(/<a:tbl>[\s\S]*?<\/a:tbl>/g)].map((t) =>
+        [...t[0].matchAll(/<a:tr\b[\s\S]*?<\/a:tr>/g)].map((tr) =>
+          [...tr[0].matchAll(/<a:tc\b[\s\S]*?<\/a:tc>/g)].map((tc) => squash(tc[0].split(/<\/a:p>/).map((pp) => [...pp.matchAll(/<a:t>([\s\S]*?)<\/a:t>/g)].map((m) => unescape(m[1]!)).join("")).join("\n"))),
+        ),
+      ),
+    );
+    return { format, tables };
+  } catch (e) {
+    if (e instanceof ZipError) throw new ParseError(`Could not open the file: ${e.message}`);
+    throw e;
+  }
 }
 
 export async function extractStatusReport(buf: Buffer, fileName: string): Promise<ParsedReport & { format: ReportFormat }> {
