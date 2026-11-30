@@ -26,6 +26,8 @@ export interface InboxRowJson {
   line: string | null;
   sentAt: string | null;
   nudgeable: boolean;
+  /** Differences with QA's monthly report not yet closed. */
+  qaConflicts?: number;
 }
 export interface InboxGroupJson {
   portfolioName: string;
@@ -119,7 +121,17 @@ export function HeadInbox({
               </ListGroup>
               {g.rows.map((r) => {
                 const st = rowState[r.projectId] ?? "idle";
-                const chip = r.received ? <Chip tone="ok">Sent</Chip> : st === "nudged" || st === "already" ? <Chip tone="info">Nudged</Chip> : <Chip>Not sent</Chip>;
+                const sent = r.received ? <Chip tone="ok">Sent</Chip> : st === "nudged" || st === "already" ? <Chip tone="info">Nudged</Chip> : <Chip>Not sent</Chip>;
+                const chip = r.qaConflicts ? (
+                  <span className="flex flex-wrap items-center gap-1">
+                    {sent}
+                    <Link href={`/projects/${r.projectId}?tab=Delivery`} title="QA's monthly report differs from the PM's — see both on Delivery">
+                      <Chip tone="bad">QA disagrees</Chip>
+                    </Link>
+                  </span>
+                ) : (
+                  sent
+                );
                 const action =
                   r.received && r.sentAt ? (
                     <Link href={`/projects/${r.projectId}?tab=This%20week`} className={COMPACT}>

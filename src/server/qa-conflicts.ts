@@ -200,3 +200,67 @@ export async function closeQaConflict(ctx: TenantContext, id: string, input: { n
     });
   });
 }
+
+// ── the project's QA card (QA plan B4) ───────────────────────────────────────────────────
+export interface ProjectQaView {
+  month: string;
+  /** Months with a confirmed QA view of this project, newest first. */
+  months: string[];
+  qa: {
+    qaRag: string | null;
+    qaRagRaw: string;
+    description: string;
+    dimensions: { name: string; raw: string; rag: string | null }[];
+    environments: { name: string; value: string }[];
+    issues: { total: number | null; raisedText: string; open: number | null; openText: string };
+    coverage: { label: string; pct: number | null; detail: string };
+    blocked: { count: number | null; detail: string };
+    areas: { area: string; lastMonth: string | null; thisMonth: string }[];
+    focusNext: string;
+    risks: string[];
+    plan: string[];
+  } | null;
+  pm: { rag: string | null; isoWeek: string | null; narrative: string | null; gates: { name: string; state: string }[] };
+  conflicts: QaConflictView[];
+}
+
+/**
+ * QA's view of one project for a month next to what its PM reported, with the differences.
+ * Anyone who can see the project reads it (RLS); `month` defaults to the latest QA month.
+ * null when QA has never reported on the project.
+ */
+export async function getProjectQa(ctx: TenantContext, projectId: string, month?: string | null): Promise<ProjectQaView | null> {
+  const data = await withTenant(ctx, async (tx) => {
+    const months = (await tx.qaProjectReport.findMany({ where: { projectId }, select: { month: true }, orderBy: { month: "desc" } })).map((r) => r.month);
+    if (!months.length) return null;
+    const m = month && months.includes(month) ? month : months[0]!;
+    const qa = await tx.qaProjectReport.findUnique({ where: { tenantId_projectId_month: { tenantId: ctx.tenantId, projectId, month: m } } });
+    const side = await pmSide(tx, projectId, m);
+    const checkIn = side.isoWeek ? await tx.checkIn.findFirst({ where: { projectId, isoWeek: side.isoWeek }, select: { narrative: true } }) : null;
+    return { months, m, qa, side, narrative: checkIn?.narrative ?? null };
+  });
+  if (!data) return null;
+  const { months, m, qa, side, narrative } = data;
+  return {
+    month: m,
+    months,
+    qa: qa
+      ? {
+          qaRag: qa.qaRag,
+          qaRagRaw: qa.qaRagRaw,
+          description: qa.description,
+          dimensions: qa.dimensions as { name: string; raw: string; rag: string | null }[],
+          environments: qa.environments as { name: string; value: string }[],
+          issues: qa.issues as { total: number | null; raisedText: string; open: number | null; openText: string },
+          coverage: qa.coverage as { label: string; pct: number | null; detail: string },
+          blocked: qa.blocked as { count: number | null; detail: string },
+          areas: qa.areas as { area: string; lastMonth: string | null; thisMonth: string }[],
+          focusNext: qa.focusNext,
+          risks: qa.risks as string[],
+          plan: qa.plan as string[],
+        }
+      : null,
+    pm: { rag: side.rag, isoWeek: side.isoWeek, narrative, gates: side.gates },
+    conflicts: await listQaConflicts(ctx, { projectId, month: m }),
+  };
+}

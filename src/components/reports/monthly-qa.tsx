@@ -30,6 +30,8 @@ interface QaRow {
   coverage: { label: string; pct: number | null; detail: string };
   blocked: { count: number | null; detail: string };
   focusNext: string;
+  pmRag: Rag | null;
+  openConflicts: number;
 }
 interface MonthView {
   month: string;
@@ -76,6 +78,7 @@ export function MonthlyQa({ currentMonth, lumiReader }: { currentMonth: string; 
   const [view, setView] = useState<MonthView | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [drawer, setDrawer] = useState(false);
+  const [onlyDiffs, setOnlyDiffs] = useState(false);
 
   const load = useCallback(async (m: string) => {
     setError(null);
@@ -88,7 +91,9 @@ export function MonthlyQa({ currentMonth, lumiReader }: { currentMonth: string; 
     void load(month);
   }, [load, month]);
 
-  const rows = view?.rows ?? [];
+  const all = view?.rows ?? [];
+  const rows = onlyDiffs ? all.filter((r) => r.openConflicts > 0) : all;
+  const diffs = all.filter((r) => r.openConflicts > 0).length;
   return (
     <section className={`${CARD} overflow-hidden`} style={CARD_BG} aria-labelledby="monthly-qa">
       <div className="flex flex-wrap items-end justify-between gap-3 px-[18px] pb-2 pt-4">
@@ -102,7 +107,13 @@ export function MonthlyQa({ currentMonth, lumiReader }: { currentMonth: string; 
               : "No QA report confirmed for this month yet."}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {diffs > 0 && (
+            <label className="flex items-center gap-1.5 text-[12.5px] text-[var(--ds-ink2)]">
+              <input type="checkbox" checked={onlyDiffs} onChange={(e) => setOnlyDiffs(e.target.checked)} />
+              Differences with PMs only ({diffs})
+            </label>
+          )}
           <label className="sr-only" htmlFor="qa-month">
             Month
           </label>
@@ -121,10 +132,10 @@ export function MonthlyQa({ currentMonth, lumiReader }: { currentMonth: string; 
       )}
       {rows.length > 0 && (
         <div className="overflow-x-auto px-[18px] pb-4">
-          <table className="w-full min-w-[860px] border-collapse text-left text-[12.5px]">
+          <table className="w-full min-w-[960px] border-collapse text-left text-[12.5px]">
             <thead className="text-[11.5px] text-[var(--ds-ink3)]">
               <tr className="border-b border-[var(--ds-line)]">
-                {["Project", "QA status", "Schedule", "Environments", "Open issues", "Coverage", "Blocked", "Focus next month"].map((h) => (
+                {["Project", "QA status", "PM status", "Schedule", "Environments", "Open issues", "Coverage", "Blocked", "Focus next month"].map((h) => (
                   <th key={h} className="py-2 pr-3 font-semibold">
                     {h}
                   </th>
@@ -143,6 +154,14 @@ export function MonthlyQa({ currentMonth, lumiReader }: { currentMonth: string; 
                       <span className="block text-[11.5px] text-[var(--ds-ink3)]">{r.code}</span>
                     </td>
                     <td className="py-2 pr-3">{r.qaRag ? <HealthPill value={r.qaRag} /> : <Chip tone="muted">{r.qaRagRaw || "Not rated"}</Chip>}</td>
+                    <td className="py-2 pr-3">
+                      {r.pmRag ? <HealthPill value={r.pmRag} /> : <span className="text-[var(--ds-ink3)]">No update</span>}
+                      {r.openConflicts > 0 && (
+                        <a href={`/projects/${r.projectId}?tab=Delivery`} className="mt-1 block">
+                          <Chip tone="bad">{r.openConflicts === 1 ? "1 difference" : `${r.openConflicts} differences`}</Chip>
+                        </a>
+                      )}
+                    </td>
                     <td className="py-2 pr-3">{schedule?.rag ? <HealthPill value={schedule.rag} /> : <span className="text-[var(--ds-ink3)]">{schedule?.raw || "—"}</span>}</td>
                     <td className="py-2 pr-3 text-[var(--ds-ink2)]">{r.environments.map((e) => `${e.name}: ${e.value}`).join(" · ") || "—"}</td>
                     <td className="py-2 pr-3 tabular-nums">

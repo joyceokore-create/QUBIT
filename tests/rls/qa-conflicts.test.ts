@@ -9,7 +9,9 @@ import { prisma } from "@/lib/db";
 import { withTenant, type TenantContext } from "@/lib/tenant";
 import { confirmCheckIn } from "@/server/checkins";
 import { confirmQaReport, type QaProjectInputT } from "@/server/qa-reports";
-import { closeQaConflict, listQaConflicts, QaConflictError, respondQaConflict } from "@/server/qa-conflicts";
+import { closeQaConflict, getProjectQa, listQaConflicts, QaConflictError, respondQaConflict } from "@/server/qa-conflicts";
+import { getQaMonth } from "@/server/qa-reports";
+import { getBriefExtras } from "@/server/daily-brief";
 import { collectCandidates } from "@/server/nudger";
 import { createUsers, cleanupFixtureUsers } from "./_users";
 
@@ -135,7 +137,27 @@ describe("QA vs PM conflicts", () => {
     expect(late.recipientsByLevel[2]).toEqual(expect.arrayContaining([qa.userId, head.userId]));
   });
 
+  it("shows on the project, the Quality table and the Daily Brief (QA plan B4)", async () => {
+    const card = (await getProjectQa(pm, alpha))!;
+    expect(card.month).toBe("2026-11");
+    expect(card.qa).toMatchObject({ qaRag: "Red" });
+    expect(card.pm).toMatchObject({ rag: "Green", isoWeek: "2026-W47", narrative: "All good this week." });
+    expect(card.conflicts.some((c) => c.state !== "closed")).toBe(true);
+
+    const month = await getQaMonth(qa, "2026-11", NOW);
+    // The status difference was closed by hand above and stays closed; the critical one reopened.
+    expect(month.rows.find((r) => r.projectId === alpha)).toMatchObject({ qaRag: "Red", pmRag: "Green", openConflicts: 1 });
+
+    const pmBrief = await getBriefExtras(pm, "ProjectManager", [{ id: alpha, pmIds: [pm.userId] }] as never, NOW);
+    expect(pmBrief.qaConflicts).toMatchObject({ mine: true, projects: [{ id: alpha, name: "Conflict Alpha" }] });
+    const qaBrief = await getBriefExtras(qa, "HeadOfQA", [], NOW);
+    expect(qaBrief.qaConflicts?.mine).toBe(false);
+    expect(qaBrief.qaConflicts?.projects.some((p) => p.id === alpha)).toBe(true);
+  });
+
   it("another tenant sees no conflicts", async () => {
-    expect(await listQaConflicts({ tenantId: dbId, userId: "seed", roles: ["HeadOfProjects"] }, { projectId: alpha })).toEqual([]);
+    const other = { tenantId: dbId, userId: "seed", roles: ["HeadOfProjects"] };
+    expect(await listQaConflicts(other, { projectId: alpha })).toEqual([]);
+    expect(await getProjectQa(other, alpha)).toBeNull();
   });
 });

@@ -68,3 +68,17 @@ describe("checkAiSummary", () => {
     expect(checkAiSummary(`Week 48: ${"x".repeat(SUMMARY_MAX)}`, codes)).toBeNull();
   });
 });
+
+describe("composeSummary — QA plan B4", () => {
+  it("lists projects where QA disagrees with the PM", () => {
+    const input = {
+      isoWeek: "2026-W47",
+      projects: [{ code: "QAC-A", name: "Conflict Alpha", pmName: "PM", rag: "Green", prevRag: "Green", checkIn: "Confirmed", narrative: "Fine." }],
+      decisions: [],
+      milestones: [],
+      leave: { peopleAway: 0, projects: [] },
+      qaFlags: [{ code: "QAC-A", name: "Conflict Alpha", detail: "QA Red, PM Green" }],
+    } as unknown as SummaryInput;
+    expect(composeSummary(input)).toMatch(/\nQA disagrees: QAC-A Conflict Alpha \(QA Red, PM Green\)\./);
+  });
+});

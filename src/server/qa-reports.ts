@@ -5,7 +5,7 @@ import type { Prisma } from "@prisma/client";
 import { audit } from "@/lib/audit";
 import { can } from "@/lib/rbac";
 import { withTenant, type TenantContext } from "@/lib/tenant";
-import { isValidMonth, monthId } from "@/lib/iso-month";
+import { isoWeeksOfMonth, isValidMonth, monthId } from "@/lib/iso-month";
 import { emitDomainEvent } from "@/server/events";
 import { getTenantTimeZone } from "@/server/preferences";
 import { matchProjectAndMarket, type MatchableProject, type RowMatch } from "@/server/status-report/match";
@@ -207,6 +207,10 @@ export interface QaMonthRow {
   blocked: { count: number | null; detail: string };
   focusNext: string;
   risks: string[];
+  /** The PM's last confirmed status that month (their override, else QUBIT's), if any. */
+  pmRag: string | null;
+  /** QA/PM differences for the month not yet closed. */
+  openConflicts: number;
 }
 export interface QaMonthView {
   month: string;
@@ -221,6 +225,12 @@ export async function getQaMonth(ctx: TenantContext, month: string | null | unde
   const m = await resolveMonth(ctx, month, now);
   return withTenant(ctx, async (tx) => {
     const rows = await tx.qaProjectReport.findMany({ where: { month: m }, include: { project: { select: { code: true, name: true } } }, orderBy: { project: { name: "asc" } } });
+    const [checkIns, conflicts] = await Promise.all([
+      tx.checkIn.findMany({ where: { projectId: { in: rows.map((r) => r.projectId) }, isoWeek: { in: isoWeeksOfMonth(m) }, status: "Confirmed" }, orderBy: { isoWeek: "asc" }, select: { projectId: true, computedRag: true, ragOverride: true } }),
+      tx.qaConflict.groupBy({ by: ["projectId"], where: { month: m, state: { not: "closed" } }, _count: { _all: true } }),
+    ]);
+    const pmRag = new Map(checkIns.map((c) => [c.projectId, c.ragOverride ?? c.computedRag])); // asc → the last week wins
+    const open = new Map(conflicts.map((c) => [c.projectId, c._count._all]));
     const latest = await tx.qaReport.findFirst({ where: { month: m, status: "confirmed" }, orderBy: [{ confirmedAt: "desc" }, { createdAt: "desc" }], select: { fileName: true, preparedBy: true, asAt: true, confirmedAt: true, extractor: true } });
     return {
       month: m,
@@ -240,6 +250,8 @@ export async function getQaMonth(ctx: TenantContext, month: string | null | unde
         blocked: r.blocked as QaMonthRow["blocked"],
         focusNext: r.focusNext,
         risks: r.risks as string[],
+        pmRag: pmRag.get(r.projectId) ?? null,
+        openConflicts: open.get(r.projectId) ?? 0,
       })),
     };
   });

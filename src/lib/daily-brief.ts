@@ -78,6 +78,9 @@ export interface BriefExtras {
   /** WS1 — the PM's gates an approver returned, with the reason. */
   gatesReturned?: { statusId: string; projectId: string; projectName: string; gateName: string; note: string | null }[];
   myTasks?: BriefTask[];
+  /** QA plan B4 — differences between QA's monthly report and the PMs' still open: every
+   * project (Head, Head of QA), or the PM's own waiting on their answer. */
+  qaConflicts?: { projects: { id: string; name: string; count: number; detail: string }[]; mine: boolean };
 }
 
 export interface BriefInput {
@@ -606,8 +609,36 @@ export function gateItems({ extras, now, timeZone: tz }: BriefInput): BriefItem[
   return items;
 }
 
+/** QA plan B4 — where QA's monthly report and the PMs' reports differ. */
+export function qaConflictItems({ extras }: BriefInput): BriefItem[] {
+  const q = extras.qaConflicts;
+  if (!q || q.projects.length === 0) return [];
+  if (q.mine) {
+    return q.projects.map((p) => ({
+      id: `qa-conflict-${p.id}`,
+      group: "now" as const,
+      weight: 70 + p.count,
+      emphasis: `QA's report differs from yours on ${p.name}.`,
+      detail: `${p.detail} Explain the difference, or agree with QA.`,
+      action: { label: "Answer QA", href: projectHref(p.id, "Delivery") },
+    }));
+  }
+  const total = q.projects.reduce((s, p) => s + p.count, 0);
+  return [
+    {
+      id: "qa-conflicts",
+      group: "wait" as const,
+      weight: 25 + total,
+      emphasis: `QA disagrees with the PM on ${count(q.projects.length, "project", "projects")}.`,
+      detail: `${nameList(q.projects.map((p) => p.name))}. Read QA's view beside the PM's and close what's settled.`,
+      action: { label: "Open Project", href: projectHref(q.projects[0]!.id, "Delivery") },
+      inline: { projects: q.projects.map((p) => ({ id: p.id, name: p.name, href: projectHref(p.id, "Delivery"), note: `${p.count} difference${p.count === 1 ? "" : "s"}` })) },
+    },
+  ];
+}
+
 /** The whole Brief for one role: every qualifying item, ranked. */
 export function buildBrief(input: BriefInput): Brief {
   const rule = RULES[input.role] ?? memberItems;
-  return { items: rankBrief([...rule(input), ...gateItems(input)]), generatedAt: input.now };
+  return { items: rankBrief([...rule(input), ...gateItems(input), ...qaConflictItems(input)]), generatedAt: input.now };
 }

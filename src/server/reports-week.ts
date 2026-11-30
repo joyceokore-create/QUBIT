@@ -149,6 +149,8 @@ export interface InboxRow {
   sentAt: Date | null;
   /** The project has a lead or PM member to nudge. */
   nudgeable: boolean;
+  /** QA plan B4 — differences with QA's monthly report not yet closed. */
+  qaConflicts: number;
 }
 export interface InboxGroup {
   portfolioId: string | null;
@@ -383,6 +385,9 @@ export async function getReportsWeek(
     );
     const groups = new Map<string, InboxGroup>();
     const all: InboxRow[] = [];
+    const qaOpen = new Map(
+      (await withTenant(ctx, (tx) => tx.qaConflict.groupBy({ by: ["projectId"], where: { state: { not: "closed" } }, _count: { _all: true } }))).map((c) => [c.projectId, c._count._all]),
+    );
     for (const p of projects) {
       const ci = p.checkIns[0];
       const received = ci?.status === "Confirmed" && Boolean(ci.submittedToHeadAt);
@@ -398,6 +403,7 @@ export async function getReportsWeek(
         line: ci?.status === "Confirmed" ? ci.narrative : null,
         sentAt: ci?.submittedToHeadAt ?? null,
         nudgeable: pmIdsOf(p).length > 0,
+        qaConflicts: qaOpen.get(p.id) ?? 0,
       };
       all.push(row);
       const name = p.portfolio?.name ?? "Unassigned";

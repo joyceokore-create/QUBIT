@@ -41,6 +41,8 @@ export function briefReadsFor(role: ViewRole, ctx: TenantContext) {
     gatesReturned: role === "ProjectManager",
     // WS2 — the Executive's real waiting decisions (replaces the signal-based suggestion).
     decisionsWaiting: role === "Executive",
+    // QA plan B4 — QA/PM differences: the Heads see all open ones; a PM, theirs awaiting an answer.
+    qaConflicts: role === "HeadOfProjects" || role === "HeadOfQA" || role === "ProjectManager",
   };
 }
 
@@ -216,6 +218,28 @@ export async function getBriefExtras(ctx: Ctx, role: ViewRole, projects: Cockpit
             .filter((g) => g.approval === "returned")
             .map((g) => ({ statusId: g.statusId, projectId: g.projectId, projectName: g.projectName, gateName: g.gateName, note: g.decisionNote }))),
       ),
+    );
+  }
+
+  if (reads.qaConflicts) {
+    const mine = role === "ProjectManager";
+    const own = new Set(projects.filter((p) => p.pmIds.includes(ctx.userId)).map((p) => p.id));
+    jobs.push(
+      withTenant(ctx, (tx) =>
+        tx.qaConflict.findMany({
+          where: { state: mine ? "open" : { not: "closed" }, ...(mine ? { projectId: { in: [...own] } } : {}) },
+          select: { projectId: true, detail: true, project: { select: { name: true } } },
+          orderBy: { createdAt: "asc" },
+        }),
+      ).then((rows) => {
+        const byProject = new Map<string, { id: string; name: string; count: number; detail: string }>();
+        for (const r of rows) {
+          const p = byProject.get(r.projectId) ?? { id: r.projectId, name: r.project.name, count: 0, detail: r.detail };
+          p.count++;
+          byProject.set(r.projectId, p);
+        }
+        extras.qaConflicts = { projects: [...byProject.values()], mine };
+      }),
     );
   }
 

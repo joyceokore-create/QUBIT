@@ -50,7 +50,14 @@ export async function gatherSummaryInput(ctx: TenantContext, isoWeek: string, no
       }),
       leaveExposureNextWeek(tx, at),
     ]);
-    return { decisions, milestones, leave };
+    // QA plan B4 — open differences with QA's monthly report, one line per project.
+    const qa = await tx.qaConflict.findMany({
+      where: { state: { not: "closed" }, projectId: { in: current.rows.map((r) => r.projectId) } },
+      select: { projectId: true, qaValue: true, pmValue: true, project: { select: { code: true, name: true } } },
+      orderBy: { createdAt: "asc" },
+    });
+    const qaFlags = [...new Map(qa.map((c) => [c.projectId, { code: c.project.code, name: c.project.name, detail: `QA ${c.qaValue}, PM ${c.pmValue}` }])).values()];
+    return { decisions, milestones, leave, qaFlags };
   });
   return {
     isoWeek,
@@ -58,6 +65,7 @@ export async function gatherSummaryInput(ctx: TenantContext, isoWeek: string, no
     decisions: extra.decisions.map((d) => ({ code: d.projectCode, description: d.description, ageDays: d.ageDays, severity: d.severity })),
     milestones: extra.milestones.map((m) => ({ project: m.project.name, name: m.name })),
     leave: extra.leave,
+    qaFlags: extra.qaFlags,
   };
 }
 
@@ -67,7 +75,7 @@ const SYSTEM = (tenantName: string) =>
   `Write plain text with no Markdown, at most 900 characters, as up to five lines, each starting with one of these labels: ` +
   `"Week NN:" (the headline: the green/amber/red spread and what changed since last week), ` +
   `"Needs attention:" (red projects and those that got worse, by code and name, with the reason from their PM's line), ` +
-  `"Decisions needed:", "Next week:" (milestones due and leave), "No update yet:". Leave out a line that has nothing to say. ` +
+  `"Decisions needed:", "QA disagrees:" (projects where QA's monthly report and the PM's differ), "Next week:" (milestones due and leave), "No update yet:". Leave out a line that has nothing to say. ` +
   `Lead with what needs the executive's attention. No preamble.`;
 
 /**

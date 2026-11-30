@@ -32,6 +32,8 @@ export interface SummaryInput {
   milestones: { project: string; name: string }[];
   /** Next week's leave: people away and the projects most affected. */
   leave: { peopleAway: number; projects: { projectName: string; away: number; members: number }[] };
+  /** QA plan B4 — projects where QA's monthly report and the PM's still differ. */
+  qaFlags?: { code: string; name: string; detail: string }[];
 }
 
 const RANK: Record<Rag, number> = { Green: 0, Amber: 1, Red: 2 };
@@ -84,6 +86,12 @@ export function composeSummary(input: SummaryInput, limits = { attention: 4, dec
   if (input.decisions.length) {
     const items = input.decisions.slice(0, limits.decisions).map((d) => `${d.code}: ${gist(d.description, 70)} (${plural(d.ageDays, "day")})`);
     lines.push(`Decisions needed: ${items.join("; ")}${input.decisions.length > limits.decisions ? `; +${input.decisions.length - limits.decisions} more` : ""}.`);
+  }
+
+  const qa = input.qaFlags ?? [];
+  if (qa.length) {
+    const items = qa.slice(0, limits.decisions).map((f) => `${f.code} ${f.name} (${f.detail})`);
+    lines.push(`QA disagrees: ${items.join("; ")}${qa.length > limits.decisions ? `; +${qa.length - limits.decisions} more` : ""}.`);
   }
 
   const next: string[] = [];

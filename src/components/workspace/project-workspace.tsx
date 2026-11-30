@@ -28,6 +28,7 @@ import { ModulesSection } from "@/components/workspace/modules-section";
 import { MarketCheckInCard } from "@/components/workspace/market-checkin-card";
 import { GatesByMarket } from "@/components/workspace/gates-by-market";
 import { GateDrawer, type OpenGate } from "@/components/workspace/gate-drawer";
+import { ProjectQa } from "@/components/workspace/project-qa";
 import { Columns, Panel } from "@/components/ui/panel";
 import { Kv } from "@/components/ui/drawer";
 import { Chip } from "@/components/ui/status-pill";
@@ -259,6 +260,7 @@ export function ProjectWorkspace({
 
           <TabsContent value="Delivery" className="mt-4">
             <div className="flex flex-col gap-4">
+              <ProjectQa projectId={data.id} />
               <GatesByMarket grid={gateGrid} market={market} onOpen={setOpenGate} onManage={canGovern ? () => setMarketsOpen(true) : undefined} />
               <Panel title={selectedInstance ? `${selectedInstance.name}${selected ? ` in ${selected.name}` : ""} · Gates` : selected ? `${selected.name} · Gates` : "Product Track"} labelledBy="ws-track">
                 {!selected && !selectedInstance && marketsList.length > 0 && (
