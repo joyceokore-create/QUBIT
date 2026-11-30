@@ -24,6 +24,16 @@ export const INK = { text: "#231f20", body: "#2b2b2b", muted: "#6b6b6b", faint: 
 export type Tone = "ok" | "warn" | "bad" | "info" | "muted";
 export const TONE: Record<Tone, string> = { ok: "#15803d", warn: "#b45309", bad: "#b91c1c", info: "#1d4ed8", muted: "#6b6b6b" };
 
+/** Soft status chip colours — the app's chip tokens (light theme, --ds-*w / --ds-*-text), so a
+ * PDF pill matches the in-app preview: a muted wash with bold coloured text (≥ 5.7:1). */
+export const CHIP: Record<Tone, { bg: string; fg: string }> = {
+  ok: { bg: "#e7f6ec", fg: "#166534" },
+  warn: { bg: "#fdf2e2", fg: "#92400e" },
+  bad: { bg: "#fdecec", fg: "#b91c1c" },
+  info: { bg: "#e8effd", fg: "#1d4ed8" },
+  muted: { bg: "#eef0f3", fg: "#4b4b4b" },
+};
+
 /** Riverbank red — only the fallback when a tenant's stored brand colour is unusable. */
 export const RIVERBANK_RED = "#ED1C24";
 
@@ -126,9 +136,10 @@ const css = (orientation: Orientation) => `
   .t td.rag { color: #fff; font-weight: 700; font-size: 9.5px; letter-spacing: .04em; text-align: center; vertical-align: middle; border-bottom-color: #fff; }
   .t td.rag .rsub { display: block; font-size: 8.5px; font-weight: 500; letter-spacing: 0; opacity: .88; }
   ${(Object.keys(TONE) as Tone[]).map((t) => `.t td.rag-${t} { background: ${TONE[t]}; }`).join("\n  ")}
-  /* Status pills in data tables (statusCell): full-colour fill, white bold word. */
-  .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; color: #fff; font-size: 9px; font-weight: 700; line-height: 1.45; white-space: nowrap; }
-  ${(Object.keys(TONE) as Tone[]).map((t) => `.pill-${t} { background: ${TONE[t]}; }`).join("\n  ")}
+  /* Status pills in data tables (statusCell), designer 30 Nov 2026: the in-app chip — a muted
+     wash with the word in bold status colour (a solid fill read as shouting). */
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 9px; font-weight: 700; line-height: 1.45; white-space: nowrap; }
+  ${(Object.keys(CHIP) as Tone[]).map((t) => `.pill-${t} { background: ${CHIP[t].bg}; color: ${CHIP[t].fg}; }`).join("\n  ")}
   .t .nil { color: ${INK.faint}; }
   thead { display: table-header-group; }
   tr { break-inside: avoid; page-break-inside: avoid; }

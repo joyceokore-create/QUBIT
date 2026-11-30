@@ -81,8 +81,8 @@ export function toneWord(word: string, tone: Tone): RawHtml {
   return raw(`<span class="st tone-${tone}">${esc(word)}</span>`);
 }
 
-/** A status pill: the word in white bold on a full-colour rounded fill (designer, 30 Nov 2026).
- * TONE fills keep white text at ≥ 5:1. */
+/** A status pill: the word in bold status colour on its muted wash, as in the app (designer, 30 Nov 2026).
+ * Colours: CHIP in shell.ts. */
 export function pill(word: string, tone: Tone): RawHtml {
   return raw(`<span class="pill pill-${tone}">${esc(word)}</span>`);
 }
