@@ -58,7 +58,7 @@ const css = (orientation: Orientation) => `
   @page { size: A4 ${orientation}; margin: ${PAGE_MARGIN.top} ${PAGE_MARGIN.right} ${PAGE_MARGIN.bottom} ${PAGE_MARGIN.left}; }
   html, body { margin: 0; padding: 0; }
   body { font-family: ${PRINT_FONT}; color: ${INK.text}; font-size: 10.5px; line-height: 1.4; background: #fff;
-         -webkit-print-color-adjust: exact; print-color-adjust: exact; font-variant-numeric: tabular-nums; }
+         -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   /* The browser print view (format=html) has no @page box on screen: give it the same margins
      as the printed page. Print/PDF rendering uses print media, so it is unaffected. */
   @media screen {
@@ -69,6 +69,14 @@ const css = (orientation: Orientation) => `
            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", sans-serif; }
   }
   * { box-sizing: border-box; }
+  /* Browser-print footer (designer, 30 Nov 2026): hidden on screen; when the print view is printed
+     from the browser it repeats at the foot of every page, so the classification is on each page.
+     Server PDFs use Chromium's footer and hide it (html.pdf, set by render.ts). */
+  .pf { display: none; }
+  @media print {
+    html:not(.pdf) .pf { display: block; position: fixed; left: 0; right: 0; bottom: 0; padding-top: 4px; background: #fff; font-size: 8px; color: ${INK.muted}; }
+    html:not(.pdf) .doc { padding-bottom: 18px; }
+  }
   p { margin: 0; }
   .doc { display: flex; flex-direction: column; gap: 12px; }
 
@@ -126,7 +134,9 @@ const css = (orientation: Orientation) => `
   .t th:first-child { border-radius: 5px 0 0 5px; }
   .t th:last-child { border-radius: 0 5px 5px 0; }
   .t td { padding: 6px 9px; border-bottom: 1px solid ${INK.hair}; vertical-align: top; color: ${INK.body}; overflow-wrap: anywhere; }
-  .t th.r, .t td.r { text-align: right; }
+  /* Tabular digits only where numbers line up: Inter's tabular figures also widen the hyphen
+     ("RBS - 03", "Roll - Up"), so body text keeps proportional figures. */
+  .t th.r, .t td.r { text-align: right; font-variant-numeric: tabular-nums; }
   .t td.g { padding-top: 8px; font-size: 9.5px; font-weight: 700; color: ${INK.muted}; text-transform: uppercase; letter-spacing: .06em; border-bottom: 1px solid ${INK.rule}; }
   .t .sub { display: block; font-size: 10px; color: ${INK.muted}; }
   .t .m { font-weight: 700; color: ${INK.text}; }
@@ -148,9 +158,12 @@ const css = (orientation: Orientation) => `
   ${(Object.keys(TONE) as Tone[]).map((t) => `.tone-${t} { color: ${TONE[t]}; }`).join("\n  ")}
 `;
 
-/** A flowing A4 document. */
-export function labDocument(title: string, orientation: Orientation, body: string): string {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(title)}</title><style>${css(orientation)}</style></head><body><main class="doc">${body}</main></body></html>`;
+/** A flowing A4 document. `printFooter` is the line a browser print (Ctrl/⌘ + P on the print
+ * view) repeats at the foot of every page — the server's PDFs carry Chromium's own footer instead
+ * and hide this one (render.ts marks the page with `pdf`). */
+export function labDocument(title: string, orientation: Orientation, body: string, printFooter?: string): string {
+  const pf = printFooter ? `<div class="pf">${esc(printFooter)}</div>` : "";
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(title)}</title><style>${css(orientation)}</style></head><body><main class="doc">${body}</main>${pf}</body></html>`;
 }
 
 /** Chromium's footer is its own document: inline styles, explicit font-size, system fonts,

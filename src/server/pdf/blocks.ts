@@ -263,5 +263,6 @@ export function labReport(r: LabReport): { html: string; spec: RenderPdfOptions 
     summaryPanels(r.info, r.status, { oneRow: r.panelsOneRow }),
     ...r.sections,
   ].join("");
-  return { html: labDocument(r.docTitle, r.orientation, body), spec: printSpec(r.orientation, footer(`${CLASSIFICATION} · ${r.source}`, r.generatedAt, r.timeZone)) };
+  const source = `${CLASSIFICATION} · ${r.source}`;
+  return { html: labDocument(r.docTitle, r.orientation, body, source), spec: printSpec(r.orientation, footer(source, r.generatedAt, r.timeZone)) };
 }
