@@ -132,7 +132,7 @@ const css = (orientation: Orientation) => `
      the cell, with "computed" in grey beneath when the PM hasn't confirmed. */
   .t .rag { display: inline-block; padding: 2px 9px; border-radius: 999px; color: #fff; font-size: 9px; font-weight: 700; letter-spacing: .04em; line-height: 1.45; white-space: nowrap; }
   .t .ragw { display: inline-flex; flex-direction: column; align-items: center; }
-  .t .rsub { display: block; margin-top: 2px; font-size: 8.5px; color: ${INK.muted}; }
+  .t .rsub { display: block; margin-top: 2px; font-size: 10px; font-weight: 500; color: ${INK.muted}; }
   ${(Object.keys(RAG_FILL) as Tone[]).map((t) => `.t .rag-${t} { background: ${RAG_FILL[t]}; }`).join("\n  ")}
   .t .nil { color: ${INK.faint}; }
   thead { display: table-header-group; }
