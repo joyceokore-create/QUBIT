@@ -81,18 +81,15 @@ export function toneWord(word: string, tone: Tone): RawHtml {
   return raw(`<span class="st tone-${tone}">${esc(word)}</span>`);
 }
 
-/** A status pill: the word in bold status colour on its muted wash, as in the app (designer, 30 Nov 2026).
- * Colours: CHIP in shell.ts. */
-export function pill(word: string, tone: Tone): RawHtml {
-  return raw(`<span class="pill pill-${tone}">${esc(word)}</span>`);
-}
-
-/** Enum words that are statuses become pills in the docs/08 status colours (statusBadge in
- * lib/status-words, shared with the in-app preview); anything else stays plain text. Used by
- * the data table, whose columns are only known at run time. */
+/** Enum words that are statuses fill their table cell solid in the docs/08 status colour with
+ * the word in white bold capitals — the same cell as the roll-up's RAG column (designer, 30 Nov
+ * 2026): ON TRACK green, AT RISK amber, OFF TRACK red, PLANNING blue, finished green, IN
+ * PROGRESS blue, BLOCKED amber, NOT STARTED / CANCELLED grey (statusBadge in lib/status-words,
+ * shared with the in-app preview's soft chips). Anything else stays plain text. Used by the data
+ * table, whose columns are only known at run time. */
 export function statusCell(value: string): Cell {
   const b = statusBadge(value);
-  return b ? pill(b.word, b.tone) : value;
+  return b ? { html: esc(b.word.toUpperCase()), td: `rag rag-${b.tone}` } : value;
 }
 
 // ── Blocks ─────────────────────────────────────────────────────────────────────────────
