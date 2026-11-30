@@ -128,9 +128,12 @@ const css = (orientation: Orientation) => `
   /* Designer, 30 Nov 2026: a RAG cell is filled solid in its status colour with the word in
      white bold capitals, centred (ragCell() in blocks.ts). The TONE fills keep white text at
      ≥ 5:1 (lighter ambers/greens fall under 4.5:1). */
-  .t td.rag { color: #fff; font-weight: 700; font-size: 9.5px; letter-spacing: .04em; text-align: center; vertical-align: middle; border-bottom-color: #fff; }
-  .t td.rag .rsub { display: block; font-size: 8.5px; font-weight: 500; letter-spacing: 0; opacity: .88; }
-  ${(Object.keys(RAG_FILL) as Tone[]).map((t) => `.t td.rag-${t} { background: ${RAG_FILL[t]}; }`).join("\n  ")}
+  /* Designer, 30 Nov 2026: status as a solid pill (RAG_FILL colour, white bold capitals) inside
+     the cell, with "computed" in grey beneath when the PM hasn't confirmed. */
+  .t .rag { display: inline-block; padding: 2px 9px; border-radius: 999px; color: #fff; font-size: 9px; font-weight: 700; letter-spacing: .04em; line-height: 1.45; white-space: nowrap; }
+  .t .ragw { display: inline-flex; flex-direction: column; align-items: center; }
+  .t .rsub { display: block; margin-top: 2px; font-size: 8.5px; color: ${INK.muted}; }
+  ${(Object.keys(RAG_FILL) as Tone[]).map((t) => `.t .rag-${t} { background: ${RAG_FILL[t]}; }`).join("\n  ")}
   .t .nil { color: ${INK.faint}; }
   thead { display: table-header-group; }
   tr { break-inside: avoid; page-break-inside: avoid; }

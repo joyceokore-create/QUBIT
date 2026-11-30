@@ -143,9 +143,9 @@ describe("portfolio digest", () => {
     expect(filenameStem).toBe("qubit-rollup-2026-W41");
   });
 
-  it("fills each Status cell solid with GREEN / AMBER / RED and shows the RAG key in QUBIT's meanings", () => {
+  it("shows each Status as a solid GREEN / AMBER / RED pill and shows the RAG key in QUBIT's meanings", () => {
     const { html } = renderDigest(digest("Approved"));
-    expect(html).toMatch(/<td class="rag rag-(ok|warn|bad|muted)">(GREEN|AMBER|RED|NOT RATED)/);
+    expect(html).toMatch(/<span class="rag rag-(ok|warn|bad|muted)">(GREEN|AMBER|RED|NOT RATED)<\/span>/);
     expect(html).toContain("RAG key:");
     expect(html).toContain("Amber (at risk)");
     expect(html).toContain("Red (off track)");

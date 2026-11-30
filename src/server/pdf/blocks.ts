@@ -67,7 +67,9 @@ const RAG_WORD: Record<HealthKey, string> = { ok: "Green", warn: "Amber", bad: "
 export function ragCell(value: string | null | undefined, sub?: string | null): RawHtml {
   const k = healthKey(value);
   const word = k ? RAG_WORD[k] : "Not rated";
-  return { html: `${esc(word.toUpperCase())}${sub ? `<span class="rsub">${esc(sub)}</span>` : ""}`, td: `rag rag-${k ? HEALTH_TONE[k] : "muted"}` };
+  const p = `<span class="rag rag-${k ? HEALTH_TONE[k] : "muted"}">${esc(word.toUpperCase())}</span>`;
+  // The second line centres under the pill (designer, 30 Nov 2026).
+  return raw(sub ? `<span class="ragw">${p}<span class="rsub">${esc(sub)}</span></span>` : p);
 }
 
 /** "RAG key: ■ Green (on track) ■ Amber (at risk) ■ Red (off track)" in QUBIT's meanings, so
@@ -89,7 +91,7 @@ export function toneWord(word: string, tone: Tone): RawHtml {
  * table, whose columns are only known at run time. */
 export function statusCell(value: string): Cell {
   const b = statusBadge(value);
-  return b ? { html: esc(b.word.toUpperCase()), td: `rag rag-${b.tone}` } : value;
+  return b ? raw(`<span class="rag rag-${b.tone}">${esc(b.word.toUpperCase())}</span>`) : value;
 }
 
 // ── Blocks ─────────────────────────────────────────────────────────────────────────────
