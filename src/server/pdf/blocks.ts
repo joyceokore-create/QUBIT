@@ -1,5 +1,5 @@
 import { QUBIT_LOGO_SVG } from "@/server/pdf/brand";
-import { esc, footerTemplate, labDocument, printSpec, safeColor, stamp, TONE, zoneLabel, type Orientation, type Tone } from "@/server/pdf/shell";
+import { esc, footerTemplate, labDocument, printSpec, RAG_FILL, safeColor, stamp, zoneLabel, type Orientation, type Tone } from "@/server/pdf/shell";
 import { healthKey, healthWord, statusBadge, type HealthKey } from "@/lib/status-words";
 import { toTitleCase } from "@/lib/title-case";
 import type { RenderPdfOptions } from "@/server/pdf/render";
@@ -74,7 +74,7 @@ export function ragCell(value: string | null | undefined, sub?: string | null): 
  * the key agrees with the Status panel on the same page. `notRated` adds the grey square. */
 export function ragKey(notRated = false): string {
   const items: [Tone, string][] = [["ok", "Green (on track)"], ["warn", "Amber (at risk)"], ["bad", "Red (off track)"], ...(notRated ? ([["muted", "Not rated"]] as [Tone, string][]) : [])];
-  return `<div class="key"><b>RAG key:</b>${items.map(([t, w]) => `<span><span class="sw" style="background:${TONE[t]}"></span>${esc(w)}</span>`).join("")}</div>`;
+  return `<div class="key"><b>RAG key:</b>${items.map(([t, w]) => `<span><span class="sw" style="background:${RAG_FILL[t]}"></span>${esc(w)}</span>`).join("")}</div>`;
 }
 
 export function toneWord(word: string, tone: Tone): RawHtml {

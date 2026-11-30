@@ -24,6 +24,11 @@ export const INK = { text: "#231f20", body: "#2b2b2b", muted: "#6b6b6b", faint: 
 export type Tone = "ok" | "warn" | "bad" | "info" | "muted";
 export const TONE: Record<Tone, string> = { ok: "#15803d", warn: "#b45309", bad: "#b91c1c", info: "#1d4ed8", muted: "#6b6b6b" };
 
+/** Fills for solid status cells (and the RAG key's squares): TONE, except amber, which is a true
+ * amber (designer, 30 Nov 2026: TONE.warn read brown as a large fill). Designer's choice: white
+ * text on #d97706 is 3.2:1, under the 4.5:1 AA minimum for this text size. */
+export const RAG_FILL: Record<Tone, string> = { ...TONE, warn: "#d97706" };
+
 /** Riverbank red — only the fallback when a tenant's stored brand colour is unusable. */
 export const RIVERBANK_RED = "#ED1C24";
 
@@ -125,7 +130,7 @@ const css = (orientation: Orientation) => `
      ≥ 5:1 (lighter ambers/greens fall under 4.5:1). */
   .t td.rag { color: #fff; font-weight: 700; font-size: 9.5px; letter-spacing: .04em; text-align: center; vertical-align: middle; border-bottom-color: #fff; }
   .t td.rag .rsub { display: block; font-size: 8.5px; font-weight: 500; letter-spacing: 0; opacity: .88; }
-  ${(Object.keys(TONE) as Tone[]).map((t) => `.t td.rag-${t} { background: ${TONE[t]}; }`).join("\n  ")}
+  ${(Object.keys(RAG_FILL) as Tone[]).map((t) => `.t td.rag-${t} { background: ${RAG_FILL[t]}; }`).join("\n  ")}
   .t .nil { color: ${INK.faint}; }
   thead { display: table-header-group; }
   tr { break-inside: avoid; page-break-inside: avoid; }
