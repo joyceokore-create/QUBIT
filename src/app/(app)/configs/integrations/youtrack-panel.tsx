@@ -229,13 +229,13 @@ function ConnectScreen({ status, onConnected }: { status: StatusJson; onConnecte
 
           <div className="mt-5 flex flex-col gap-1.5">
             <label htmlFor={fe.idOf("baseUrl")} className={LABEL}>Instance URL</label>
-            <input {...fe.bind("baseUrl")} className={INPUT} value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} placeholder="https://your-org.youtrack.cloud" autoComplete="off" />
+            <input {...fe.bind("baseUrl")} className={INPUT} value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} placeholder="Paste the YouTrack address" autoComplete="off" />
             {fe.errors.baseUrl ? <FieldError id={`${fe.idOf("baseUrl")}-error`}>{fe.errors.baseUrl}</FieldError> : <p className={HINT}>HTTPS only. The host must end in .youtrack.cloud or be on the allowlist your platform admin keeps.</p>}
           </div>
 
           <div className="mt-4 flex flex-col gap-1.5">
             <label htmlFor={fe.idOf("token")} className={LABEL}>Permanent Token</label>
-            <input {...fe.bind("token")} type="password" className={INPUT} value={token} onChange={(e) => setToken(e.target.value)} placeholder="perm:… (read-only is enough)" autoComplete="off" />
+            <input {...fe.bind("token")} type="password" className={INPUT} value={token} onChange={(e) => setToken(e.target.value)} placeholder="Paste the permanent token (read-only is enough)" autoComplete="off" />
             {fe.errors.token ? <FieldError id={`${fe.idOf("token")}-error`}>{fe.errors.token}</FieldError> : <p className={HINT}>Encrypted when saved. After that QUBIT shows only the last 4 characters. To change it, replace it.</p>}
           </div>
 

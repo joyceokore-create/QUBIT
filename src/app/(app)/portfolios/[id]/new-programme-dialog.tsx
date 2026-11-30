@@ -93,7 +93,7 @@ export function NewProgrammeDialog({
           </Field>
         )}
         <Field label="Name" htmlFor={fe.idOf("name")} error={fe.errors.name}>
-          <Input {...fe.bind("name")} required value={name} onChange={(e) => setName(e.target.value)} autoFocus />
+          <Input placeholder="e.g. Core Banking Modernisation" {...fe.bind("name")} required value={name} onChange={(e) => setName(e.target.value)} autoFocus />
         </Field>
         <div>
           <span className="text-[11px] font-semibold tracking-[0.6px] text-[var(--ink4)] uppercase">Category</span>

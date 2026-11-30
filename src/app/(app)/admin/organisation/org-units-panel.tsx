@@ -142,7 +142,7 @@ export function OrgUnitsPanel({ initial }: { initial: Unit[] }) {
             <tr key={u.id} className={cn(TROW, "transition-colors hover:[&>td]:bg-[var(--ds-surface2)]")}>
               <td className="font-mono text-[11.5px] font-semibold text-[var(--ds-ink)]">{u.code}</td>
               <td>
-                <input defaultValue={u.name} maxLength={80} aria-label={`${u.code} name`} onBlur={(e) => {
+                <input placeholder="Market name" defaultValue={u.name} maxLength={80} aria-label={`${u.code} name`} onBlur={(e) => {
                   const v = e.target.value.trim();
                   if (v === u.name) return;
                   if (v.length < 2) {
@@ -153,7 +153,7 @@ export function OrgUnitsPanel({ initial }: { initial: Unit[] }) {
                 }} className={`${INPUT} h-8 w-full max-w-[280px]`} />
               </td>
               <td>
-                <input defaultValue={u.flag ?? ""} maxLength={8} aria-label={`${u.code} flag`} onBlur={(e) => e.target.value.trim() !== (u.flag ?? "") && void patch(u.id, { flag: e.target.value.trim() || null })} className={`${INPUT} h-8 w-[72px]`} />
+                <input placeholder="🇰🇪" defaultValue={u.flag ?? ""} maxLength={8} aria-label={`${u.code} flag`} onBlur={(e) => e.target.value.trim() !== (u.flag ?? "") && void patch(u.id, { flag: e.target.value.trim() || null })} className={`${INPUT} h-8 w-[72px]`} />
               </td>
               <td className="text-right tabular-nums text-[var(--ds-ink2)]">{u.projects}</td>
             </tr>

@@ -504,7 +504,7 @@ function ReviewBody({ r, grant, tz, now, onClose }: { r: AdminRequestRow; grant:
         </div>
       </DrawerSection>
       <Field label={`Message to ${r.fullName.split(/\s+/)[0]} (Optional)`} htmlFor={fe.idOf("message")} error={fe.errors.message} hint="Added to the invite email. Not stored.">
-        <textarea {...fe.bind("message")} value={message} onChange={(e) => setMessage(e.target.value)} rows={2} placeholder="For example: Welcome to the Payments squad" className={FIELD_TEXTAREA} />
+        <textarea {...fe.bind("message")} value={message} onChange={(e) => setMessage(e.target.value)} rows={2} placeholder="e.g. Welcome to the Payments squad" className={FIELD_TEXTAREA} />
       </Field>
       <Banner>{needsHeadApproval(role) ? "Project Manager and Head roles need a Head to approve first. That approval step isn't in QUBIT yet, so check with the Head before you approve." : "Member access can be approved now. Project Manager and Head roles need a Head to approve first."}</Banner>
     </DrawerFrame>

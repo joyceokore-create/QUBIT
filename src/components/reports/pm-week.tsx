@@ -401,7 +401,7 @@ function PmUpdateForm({ row: r, onSent, onCancel }: { row: PmRowJson; onSent: (r
       )}
       {overridden && (
         <Field label="Why Your Status Differs" htmlFor={fe.idOf("overrideReason")} error={fe.errors.overrideReason} hint="Required. The Head sees it; the override expires in 7 days.">
-          <input {...fe.bind("overrideReason")} value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} placeholder="For example: the blocker clears on Monday" className={FIELD_INPUT} />
+          <input {...fe.bind("overrideReason")} value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} placeholder="e.g. the blocker clears on Monday" className={FIELD_INPUT} />
         </Field>
       )}
       {error && <DrawerError>{error}</DrawerError>}

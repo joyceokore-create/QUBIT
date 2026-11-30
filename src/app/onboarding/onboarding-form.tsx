@@ -179,12 +179,12 @@ function OnboardingFormInner({ viewer, needsPassword }: { viewer: OnboardingView
           {error && <Banner tone="bad">{error}</Banner>}
           <div className="flex flex-col gap-1.5">
             <Field label="New Password" htmlFor={pw.idOf("password")} error={pw.errors.password}>
-              <Input {...pw.bind("password")} type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} autoFocus />
+              <Input placeholder="At least 12 characters" {...pw.bind("password")} type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} autoFocus />
             </Field>
             <PasswordChecklist password={password} />
           </div>
           <Field label="Confirm Password" htmlFor={pw.idOf("confirm")} error={pw.errors.confirm}>
-            <Input {...pw.bind("confirm")} type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+            <Input placeholder="Re-enter your password" {...pw.bind("confirm")} type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
           </Field>
           <Button type="submit" disabled={busy} className="mt-1">{busy ? "Saving…" : "Next: Connect Authenticator"}</Button>
         </form>

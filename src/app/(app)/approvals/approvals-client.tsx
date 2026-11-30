@@ -455,7 +455,7 @@ function TriageDrawer({ idea, projects, tz, now, onDone }: { idea: ApprovalIdea;
           {mode === "park" && (
             <div className="flex flex-col gap-1.5">
               <label htmlFor={fe.idOf("reason")} className="text-[13px] font-semibold text-[var(--qink)]">Why is it parked?</label>
-              <textarea {...fe.bind("reason")} rows={3} maxLength={1000} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="For example: good idea, wrong quarter. Revisit after the migration." className={cn(FIELD, "py-2")} />
+              <textarea {...fe.bind("reason")} rows={3} maxLength={1000} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. good idea, wrong quarter. Revisit after the migration." className={cn(FIELD, "py-2")} />
               {fe.errors.reason ? <FieldError id={`${fe.idOf("reason")}-error`}>{fe.errors.reason}</FieldError> : <span className="text-[12px] text-[var(--ink3)]">The submitter is told why. At least 5 characters.</span>}
             </div>
           )}
@@ -627,7 +627,7 @@ function ReviewDrawer({ req, tz, now, onDone }: { req: ApprovalStaffing; tz: str
           ) : (
             <div className="flex flex-col gap-1.5">
               <label htmlFor={fe.idOf("reason")} className="text-[13px] font-semibold text-[var(--qink)]">Why is it declined?</label>
-              <textarea {...fe.bind("reason")} rows={3} maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="For example: no testers free until next quarter." className={cn(FIELD, "py-2")} />
+              <textarea {...fe.bind("reason")} rows={3} maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. no testers free until next quarter." className={cn(FIELD, "py-2")} />
               {fe.errors.reason ? <FieldError id={`${fe.idOf("reason")}-error`}>{fe.errors.reason}</FieldError> : <span className="text-[12px] text-[var(--ink3)]">{req.personName} is told why. Up to 300 characters.</span>}
             </div>
           )}

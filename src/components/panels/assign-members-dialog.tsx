@@ -283,7 +283,7 @@ export function AssignMembersDialog({
           </div>
           <div>
             <span className={LABEL}>Default allocation %</span>
-            <Input
+            <Input placeholder="e.g. 50"
               type="number"
               min={1}
               max={100}
@@ -331,7 +331,7 @@ export function AssignMembersDialog({
                         <option key={r}>{r}</option>
                       ))}
                     </select>
-                    <input
+                    <input placeholder="50"
                       type="number"
                       min={1}
                       max={100}

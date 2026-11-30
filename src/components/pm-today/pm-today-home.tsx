@@ -255,7 +255,7 @@ function MilestoneForm({ m, tz, now, onDone }: { m: PmToday["overdueMilestones"]
         <Choice label="Effect on go-live" value={effect} options={GO_LIVE.map((g) => ({ value: g, label: g }))} onChange={setEffect} />
       </DrawerSection>
       <Field label="Note" hint="Optional. Up to 500 characters.">
-        <textarea rows={3} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} placeholder="For example: moved until the vendor environment is stable" className={FIELD_TEXTAREA} />
+        <textarea rows={3} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. moved until the vendor environment is stable" className={FIELD_TEXTAREA} />
       </Field>
       <Banner>The original date stays in the history. Saving clears the overdue flag.</Banner>
       {error && <DrawerError>{error}</DrawerError>}
@@ -352,11 +352,11 @@ function DisputeForm({ p, onDone }: { p: PmTodayProject; onDone: () => void }) {
         <Choice label="Your rating" rag value={rating} options={RAGS.map((r) => ({ value: r, label: RAG_WORD[r], tone: RAG_TONE[r] }))} onChange={setRating} />
       </DrawerSection>
       <Field label="Line for the Head">
-        <textarea rows={3} maxLength={500} value={line} onChange={(e) => setLine(e.target.value)} disabled={!loaded} placeholder="For example: SIT 3 days behind; vendor SLA escalated" className={FIELD_TEXTAREA} />
+        <textarea rows={3} maxLength={500} value={line} onChange={(e) => setLine(e.target.value)} disabled={!loaded} placeholder="e.g. SIT 3 days behind; vendor SLA escalated" className={FIELD_TEXTAREA} />
       </Field>
       {differs && (
         <Field label="Why your rating differs" hint="The Head sees this. It expires after 7 days.">
-          <textarea rows={2} maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="For example: the blocker clears on Monday; the vendor confirmed" className={FIELD_TEXTAREA} />
+          <textarea rows={2} maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. the blocker clears on Monday; the vendor confirmed" className={FIELD_TEXTAREA} />
         </Field>
       )}
       <Banner tone={greener ? "warn" : "info"}>{greener ? "Keeping a greener rating than QUBIT calculates needs a reason, which the Head sees." : "Saving confirms this week's rating and sends it to the Head's roll-up."}</Banner>

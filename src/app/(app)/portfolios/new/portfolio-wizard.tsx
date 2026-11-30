@@ -209,7 +209,7 @@ export function PortfolioWizard({
               <label htmlFor={fe.idOf("description")} className="text-[11px] font-semibold tracking-[0.6px] text-[var(--ink4)] uppercase">
                 Description (Optional)
               </label>
-              <Input
+              <Input placeholder="What this portfolio covers"
                 {...fe.bind("description")}
                 value={d.description}
                 onChange={(e) => set({ description: e.target.value })}

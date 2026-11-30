@@ -162,7 +162,7 @@ export function StaffingClient({
             </div>
             <div>
               <span className={LABEL}>Allocation %</span>
-              <Input
+              <Input placeholder="e.g. 50"
                 type="number"
                 min={1}
                 max={100}

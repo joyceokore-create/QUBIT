@@ -289,7 +289,7 @@ function PromoteForm({ comment, onDone }: { comment: CommentJson; onDone: () => 
     <div className="flex flex-col gap-2.5">
       {error && <Banner tone="bad">{error}</Banner>}
       <Field label="What Was Decided?" htmlFor={fe.idOf("title")} error={fe.errors.title}>
-        <input
+        <input placeholder="The decision, in one line"
           {...fe.bind("title")}
           value={title}
           onChange={(e) => setTitle(e.target.value)}
@@ -297,7 +297,7 @@ function PromoteForm({ comment, onDone }: { comment: CommentJson; onDone: () => 
         />
       </Field>
       <Field label="Why? (Defaults to the Comment)" htmlFor={fe.idOf("rationale")} error={fe.errors.rationale}>
-        <textarea
+        <textarea placeholder="Leave blank to use the comment"
           {...fe.bind("rationale")}
           value={rationale}
           onChange={(e) => setRationale(e.target.value)}

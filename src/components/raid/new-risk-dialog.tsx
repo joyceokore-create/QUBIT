@@ -121,7 +121,7 @@ export function NewRiskDialog({ users, projects, defaultOpen = false }: NewRiskD
         <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
           {error && <Banner tone="bad">{error}</Banner>}
           <Field label="Title" htmlFor={fe.idOf("title")} error={fe.errors.title}>
-            <Input {...fe.bind("title")} required value={title} onChange={(e) => setTitle(e.target.value)} />
+            <Input placeholder="e.g. Vendor delays the API release" {...fe.bind("title")} required value={title} onChange={(e) => setTitle(e.target.value)} />
           </Field>
 
           <div className="flex gap-3">
@@ -191,7 +191,7 @@ export function NewRiskDialog({ users, projects, defaultOpen = false }: NewRiskD
             <label htmlFor="new-risk-mitigation" className="text-sm font-medium text-ink-2">
               Mitigation <span className="text-ink-3">(optional)</span>
             </label>
-            <Input id="new-risk-mitigation" value={mitigation} onChange={(e) => setMitigation(e.target.value)} />
+            <Input placeholder="What will reduce the risk" id="new-risk-mitigation" value={mitigation} onChange={(e) => setMitigation(e.target.value)} />
           </div>
 
           <div className="flex flex-col gap-1.5">

@@ -121,7 +121,7 @@ export function DepartmentDialog({
       }
     >
       <Field label="Name" htmlFor={fe.idOf("name")} error={fe.errors.name}>
-        <Input {...fe.bind("name")} required value={name} onChange={(e) => setName(e.target.value)} autoFocus />
+        <Input placeholder="e.g. Digital Banking" {...fe.bind("name")} required value={name} onChange={(e) => setName(e.target.value)} autoFocus />
       </Field>
 
       <Field label="Parent Department" error={fe.errors.parentId}>

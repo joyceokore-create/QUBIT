@@ -44,7 +44,7 @@ export function LumiReply({ msg, busy, onDecide, onAnswer, onRate }: { msg: Lumi
                 if (answer.trim()) onAnswer(answer.trim());
               }}
             >
-              <input value={answer} onChange={(e) => setAnswer(e.target.value)} aria-label="Your answer" className="flex-1 rounded-full border border-[var(--hair)] bg-[var(--wash)] px-3 py-1.5 text-[12.5px] text-[var(--qink)] outline-none" />
+              <input placeholder="Type your answer" value={answer} onChange={(e) => setAnswer(e.target.value)} aria-label="Your answer" className="flex-1 rounded-full border border-[var(--hair)] bg-[var(--wash)] px-3 py-1.5 text-[12.5px] text-[var(--qink)] outline-none" />
               <button type="submit" disabled={busy || !answer.trim()} className="rounded-full bg-[var(--brand)] px-3 py-1.5 text-[12px] font-bold text-[var(--onbrand)] disabled:opacity-50">
                 Send
               </button>

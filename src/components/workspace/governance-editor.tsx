@@ -217,7 +217,7 @@ export function GovernanceEditor({
           <div className="flex flex-col gap-1">
             <label className="flex items-center gap-1.5 text-[11px] text-[var(--ink3)]">
               Modules are called
-              <input
+              <input placeholder="e.g. Channels"
                 {...fe.bind("moduleLabel")}
                 value={modLabel}
                 onChange={(e) => setModLabel(e.target.value)}

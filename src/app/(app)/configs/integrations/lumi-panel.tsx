@@ -93,13 +93,13 @@ export function LumiPanel({ initial }: { initial: LumiStatusJson }) {
           }}
         >
           <Field label="API address" htmlFor="lumi-base" hint="Includes /v1, for example https://lumi.example/v1">
-            <input id="lumi-base" className={INPUT} value={form.baseUrl} onChange={(e) => setForm({ ...form, baseUrl: e.target.value })} autoComplete="off" />
+            <input placeholder="Paste the Lumi API address" id="lumi-base" className={INPUT} value={form.baseUrl} onChange={(e) => setForm({ ...form, baseUrl: e.target.value })} autoComplete="off" />
           </Field>
           <Field label="Client ID" htmlFor="lumi-client">
-            <input id="lumi-client" className={INPUT} value={form.clientId} onChange={(e) => setForm({ ...form, clientId: e.target.value })} placeholder="cred_…" autoComplete="off" />
+            <input id="lumi-client" className={INPUT} value={form.clientId} onChange={(e) => setForm({ ...form, clientId: e.target.value })} placeholder="Paste the client ID" autoComplete="off" />
           </Field>
           <Field label="Client secret" htmlFor="lumi-secret" hint="Stored encrypted; never shown again.">
-            <input id="lumi-secret" type="password" className={INPUT} value={form.clientSecret} onChange={(e) => setForm({ ...form, clientSecret: e.target.value })} autoComplete="new-password" />
+            <input placeholder="Paste the client secret" id="lumi-secret" type="password" className={INPUT} value={form.clientSecret} onChange={(e) => setForm({ ...form, clientSecret: e.target.value })} autoComplete="new-password" />
           </Field>
           <div className="md:col-span-3">
             <button type="submit" className={PRIMARY} disabled={busy !== null}>

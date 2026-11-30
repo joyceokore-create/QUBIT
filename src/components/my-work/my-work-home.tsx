@@ -571,7 +571,7 @@ function BlockerForm({ t, project, today, onBack, onDone }: { t: MyTask; project
       }
     >
       <Field label="What is blocking you?" hint="Up to 500 characters. Your PM sees this.">
-        <textarea value={what} onChange={(e) => setWhat(e.target.value)} maxLength={500} rows={4} required placeholder="For example: waiting on vendor test data" className={FIELD_TEXTAREA} />
+        <textarea value={what} onChange={(e) => setWhat(e.target.value)} maxLength={500} rows={4} required placeholder="e.g. waiting on vendor test data" className={FIELD_TEXTAREA} />
       </Field>
       <Field label="Who can unblock it?" hint={`Someone on ${t.projectName}. They're told too.`}>
         <select value={who} onChange={(e) => setWho(e.target.value)} className={FIELD_INPUT}>

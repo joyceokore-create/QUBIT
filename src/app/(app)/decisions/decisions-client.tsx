@@ -265,9 +265,9 @@ const MODES: { value: Mode; label: string }[] = [
 ];
 
 const NOTE_PLACEHOLDER: Record<Mode, string> = {
-  approve: "For example: Approved. Review spend at the cutover rehearsal.",
-  decline: "For example: Declined. The budget is committed to the core upgrade this year.",
-  defer: "For example: Deferred until the vendor confirms the cost.",
+  approve: "e.g. Approved. Review spend at the cutover rehearsal.",
+  decline: "e.g. Declined. The budget is committed to the core upgrade this year.",
+  defer: "e.g. Deferred until the vendor confirms the cost.",
 };
 
 function DecisionDrawer({ row, viewer, now, tz, onClose, onAddAction }: { row: DecisionRow; viewer: Viewer; now: Date; tz: string; onClose: () => void; onAddAction: () => void }) {
@@ -477,17 +477,17 @@ function RaiseDrawer({ projects, headLevel, initialProjectId, todayKey, onClose 
         </select>
       </Field>
       <Field label="Title" htmlFor={fe.idOf("title")} error={fe.errors.title}>
-        <input {...fe.bind("title")} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="For example: Extra budget for data migration" className={FIELD_INPUT} />
+        <input {...fe.bind("title")} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Extra budget for data migration" className={FIELD_INPUT} />
       </Field>
       <Field label="What Is Being Asked" htmlFor="raise-context">
         <textarea id="raise-context" rows={3} maxLength={2000} value={context} onChange={(e) => setContext(e.target.value)} placeholder="The ask, in a sentence or two." className={FIELD_TEXTAREA} />
       </Field>
       <div className="grid gap-3.5 sm:grid-cols-2">
         <Field label="If Approved" htmlFor="raise-yes">
-          <input id="raise-yes" value={ifApproved} onChange={(e) => setIfApproved(e.target.value)} maxLength={300} placeholder="For example: go-live stays 30 Nov" className={FIELD_INPUT} />
+          <input id="raise-yes" value={ifApproved} onChange={(e) => setIfApproved(e.target.value)} maxLength={300} placeholder="e.g. go-live stays 30 Nov" className={FIELD_INPUT} />
         </Field>
         <Field label="If Declined" htmlFor="raise-no">
-          <input id="raise-no" value={ifDeclined} onChange={(e) => setIfDeclined(e.target.value)} maxLength={300} placeholder="For example: go-live moves 3 weeks" className={FIELD_INPUT} />
+          <input id="raise-no" value={ifDeclined} onChange={(e) => setIfDeclined(e.target.value)} maxLength={300} placeholder="e.g. go-live moves 3 weeks" className={FIELD_INPUT} />
         </Field>
       </div>
       <Field label="Due Date" htmlFor={fe.idOf("dueDate")} error={fe.errors.dueDate} hint="When the Group needs to decide. Optional.">
@@ -549,7 +549,7 @@ function ActionDrawer({ from, projects, owners, todayKey, onClose }: { from: Dec
     >
       {error && <Banner tone="bad">{error}</Banner>}
       <Field label="Title" htmlFor={fe.idOf("title")} error={fe.errors.title}>
-        <input {...fe.bind("title")} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="For example: Confirm vendor support terms" className={FIELD_INPUT} />
+        <input {...fe.bind("title")} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Confirm vendor support terms" className={FIELD_INPUT} />
       </Field>
       <Field label="Project" htmlFor={fe.idOf("projectId")} error={fe.errors.projectId}>
         <select {...fe.bind("projectId")} value={projectId} onChange={(e) => setProjectId(e.target.value)} className={FIELD_INPUT}>

@@ -164,7 +164,7 @@ export function EditRiskDialog({ risk, users, open, onOpenChange }: EditRiskDial
             <label htmlFor="edit-risk-mitigation" className="text-sm font-medium text-ink-2">
               Mitigation
             </label>
-            <Input id="edit-risk-mitigation" value={mitigation} onChange={(e) => setMitigation(e.target.value)} />
+            <Input placeholder="What will reduce the risk" id="edit-risk-mitigation" value={mitigation} onChange={(e) => setMitigation(e.target.value)} />
           </div>
 
           <DialogFooter>

@@ -358,10 +358,10 @@ export function NewIdeaDialog({
       className="sm:max-w-[520px]"
     >
       <Field label="Title" htmlFor={fe.idOf("title")} error={fe.errors.title}>
-        <Input {...fe.bind("title")} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="For example: Instant merchant settlement" />
+        <Input {...fe.bind("title")} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Instant merchant settlement" />
       </Field>
       <Field label="Sponsor" htmlFor={fe.idOf("sponsor")} error={fe.errors.sponsor}>
-        <Input {...fe.bind("sponsor")} value={sponsor} onChange={(e) => setSponsor(e.target.value)} placeholder="For example: Head of Merchant Banking" />
+        <Input {...fe.bind("sponsor")} value={sponsor} onChange={(e) => setSponsor(e.target.value)} placeholder="e.g. Head of Merchant Banking" />
       </Field>
       <Field label="Problem It Solves" htmlFor={fe.idOf("problem")} error={fe.errors.problem}>
         <textarea
@@ -369,12 +369,12 @@ export function NewIdeaDialog({
           rows={4}
           value={problem}
           onChange={(e) => setProblem(e.target.value)}
-          placeholder="For example: Merchants wait T+1 for settlement; competitors offer instant."
+          placeholder="e.g. Merchants wait T+1 for settlement; competitors offer instant."
           className={FIELD_TEXTAREA}
         />
       </Field>
       <Field label="Expected Value (Optional)" htmlFor={fe.idOf("expectedValue")} error={fe.errors.expectedValue}>
-        <Input {...fe.bind("expectedValue")} value={value} onChange={(e) => setValue(e.target.value)} placeholder="For example: Retain 200+ merchants; fee upside" />
+        <Input {...fe.bind("expectedValue")} value={value} onChange={(e) => setValue(e.target.value)} placeholder="e.g. Retain 200+ merchants; fee upside" />
       </Field>
       <Field label="Portfolio It Might Belong To" htmlFor={fe.idOf("suggestedPortfolioId")} error={fe.errors.suggestedPortfolioId} hint="Your suggestion, not a decision — triage confirms it.">
         <SelectField
@@ -458,7 +458,7 @@ function TriageDialog({
             rows={3}
             value={reason}
             onChange={(e) => setReason(e.target.value)}
-            placeholder="For example: Good idea, wrong quarter — revisit after the FAL migration."
+            placeholder="e.g. Good idea, wrong quarter — revisit after the FAL migration."
             className={FIELD_TEXTAREA}
           />
         </Field>

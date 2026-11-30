@@ -128,10 +128,10 @@ export function RequestAccessForm() {
           )}
         </AuthField>
         <AuthField id={fe.idOf("company")} label="Company Name" error={fe.errors.company}>
-          <input {...fe.bind("company")} type="text" autoComplete="organization" placeholder="For example: Northwind Ltd" className={AUTH_INPUT_CLASS} value={company} onChange={(e) => setCompany(e.target.value)} />
+          <input {...fe.bind("company")} type="text" autoComplete="organization" placeholder="e.g. Northwind Ltd" className={AUTH_INPUT_CLASS} value={company} onChange={(e) => setCompany(e.target.value)} />
         </AuthField>
         <AuthField id={fe.idOf("jobTitle")} label="Job Title (Optional)" error={fe.errors.jobTitle}>
-          <input {...fe.bind("jobTitle")} type="text" autoComplete="organization-title" placeholder="For example: Head of PMO" className={AUTH_INPUT_CLASS} value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} />
+          <input {...fe.bind("jobTitle")} type="text" autoComplete="organization-title" placeholder="e.g. Head of PMO" className={AUTH_INPUT_CLASS} value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} />
         </AuthField>
 
         <AuthField id={fe.idOf("requestedRole")} label="Role You Need (Optional)" error={fe.errors.requestedRole}>
@@ -149,7 +149,7 @@ export function RequestAccessForm() {
             {...fe.bind("reason")}
             rows={3}
             maxLength={300}
-            placeholder="For example: joining the Payments squad on Payments Hub"
+            placeholder="e.g. joining the Payments squad on Payments Hub"
             className={`${AUTH_INPUT_CLASS} h-auto py-2`}
             value={reason}
             onChange={(e) => setReason(e.target.value)}

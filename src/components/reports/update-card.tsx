@@ -239,7 +239,7 @@ export function UpdateCard({
         <Choice label={`Status for ${p.catalog.name}`} rag value={c.rag} options={RAGS.map((r) => ({ value: r, label: RAG_WORD[r], tone: RAG_TONE[r] }))} onChange={(r) => onPatch((x) => ({ ...x, rag: r }))} />
         {needsRatingReason(p, c) && (
           <Field label="Why Your Rating Differs" htmlFor={ratingFe.idOf("ratingReason")} error={ratingFe.errors.ratingReason} hint={`The Head sees this. At least ${RATING_REASON_MIN} characters.`}>
-            <textarea {...ratingFe.bind("ratingReason")} value={c.ratingReason} rows={2} onChange={(e) => onPatch((x) => ({ ...x, ratingReason: e.target.value }))} placeholder="For example: the blocker clears on Monday; the vendor confirmed" className={FIELD_TEXTAREA} />
+            <textarea {...ratingFe.bind("ratingReason")} value={c.ratingReason} rows={2} onChange={(e) => onPatch((x) => ({ ...x, ratingReason: e.target.value }))} placeholder="e.g. the blocker clears on Monday; the vendor confirmed" className={FIELD_TEXTAREA} />
           </Field>
         )}
       </div>
@@ -311,7 +311,7 @@ export function UpdateCard({
         {more && (
           <div className="flex flex-col gap-3 rounded-[var(--ds-radius-kv)] border border-[var(--ds-line)] p-3">
             <Field label={<>Stage{c.fromFile.stage && <span className="font-normal"> · from the file</span>}</>}>
-              <input value={c.stage} maxLength={200} onChange={(e) => onStage(undefined, e.target.value)} placeholder="For example: UAT · pilot readiness" className={FIELD_INPUT} />
+              <input value={c.stage} maxLength={200} onChange={(e) => onStage(undefined, e.target.value)} placeholder="e.g. UAT · pilot readiness" className={FIELD_INPUT} />
             </Field>
             {c.stage.trim() && <StageReadingRow p={p} base={base} c={c} tenantName={tenantName} teaching={teaching} onStage={onStage} onTeach={onTeach} />}
             {(units[0] !== null || p.catalog.modules.length > 0) && (

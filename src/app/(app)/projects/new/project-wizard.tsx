@@ -424,7 +424,7 @@ export function ProjectWizard({
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
               <label htmlFor={fe.idOf("name")} className={LABEL}>Project Name</label>
-              <Input {...fe.bind("name")} value={d.name} maxLength={120} onChange={(e) => set({ name: e.target.value })} className="mt-1.5" autoFocus />
+              <Input placeholder="e.g. Loan Origination Portal" {...fe.bind("name")} value={d.name} maxLength={120} onChange={(e) => set({ name: e.target.value })} className="mt-1.5" autoFocus />
               <Err fe={fe} field="name" />
             </div>
             <div>
@@ -480,7 +480,7 @@ export function ProjectWizard({
           </div>
           <div className="mt-3">
             <label htmlFor="pj-desc" className={LABEL}>Description (Optional)</label>
-            <Input id="pj-desc" value={d.description} onChange={(e) => set({ description: e.target.value })} className="mt-1.5" />
+            <Input placeholder="What this project will deliver" id="pj-desc" value={d.description} onChange={(e) => set({ description: e.target.value })} className="mt-1.5" />
           </div>
 
           {/* DM1.73 — Type & delivery folded in (was its own step). */}
@@ -706,7 +706,7 @@ export function ProjectWizard({
                       </div>
                       <div>
                         <label htmlFor={fe.idOf(`team.${i}.allocationPct`)} className={LABEL}>Alloc %</label>
-                        <Input
+                        <Input placeholder="e.g. 50"
                           {...fe.bind(`team.${i}.allocationPct`)}
                           type="number"
                           min={1}

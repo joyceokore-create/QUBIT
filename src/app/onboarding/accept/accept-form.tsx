@@ -69,12 +69,12 @@ export function AcceptForm({ token }: { token: string }) {
       {error && <Banner tone="bad">{error}</Banner>}
       <div className="flex flex-col gap-1.5">
         <Field label="Choose a Password" htmlFor={fe.idOf("password")} error={fe.errors.password}>
-          <Input {...fe.bind("password")} type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} autoFocus />
+          <Input placeholder="At least 12 characters" {...fe.bind("password")} type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} autoFocus />
         </Field>
         <PasswordChecklist password={password} />
       </div>
       <Field label="Confirm Password" htmlFor={fe.idOf("confirm")} error={fe.errors.confirm}>
-        <Input {...fe.bind("confirm")} type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+        <Input placeholder="Re-enter your password" {...fe.bind("confirm")} type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
       </Field>
       <Button type="submit" disabled={loading} className="mt-1">
         {loading ? "Saving…" : "Set Password"}

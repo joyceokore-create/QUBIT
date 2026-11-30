@@ -79,7 +79,7 @@ export function NewIssueButton({ projects, users }: { projects: { id: string; co
         >
           {error && <Banner tone="bad">{error}</Banner>}
           <Field label="Title" htmlFor={fe.idOf("title")} error={fe.errors.title}>
-            <input {...fe.bind("title")} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="For example: duplicate SMS on sign-up" className={FIELD_INPUT} />
+            <input {...fe.bind("title")} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. duplicate SMS on sign-up" className={FIELD_INPUT} />
           </Field>
           <Field label="Project">
             <select value={projectId} onChange={(e) => setProjectId(e.target.value)} className={FIELD_INPUT}>

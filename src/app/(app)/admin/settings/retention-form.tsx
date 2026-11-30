@@ -60,7 +60,7 @@ export function RetentionForm({ current, canEdit }: { current: number; canEdit: 
           error={fe.errors.days}
           hint={`Between ${RETENTION_MIN_DAYS} and ${RETENTION_MAX_DAYS} days. Default ${RETENTION_DEFAULT_DAYS}.${canEdit ? "" : " Only a Super Admin can change this."}`}
         >
-          <input
+          <input placeholder="e.g. 30"
             {...fe.bind("days")}
             type="number"
             inputMode="numeric"
