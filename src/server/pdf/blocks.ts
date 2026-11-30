@@ -133,8 +133,9 @@ export interface StatusItem {
 /** Status grid columns: the items always fill two rows (4 → 2 × 2, 5–6 → 3 × 2, 7–8 → 4 × 2). */
 export const statusColumns = (n: number): number => Math.min(4, Math.max(1, Math.ceil(n / 2)));
 
-/** Information columns: up to three, fewer when there are only one or two values. */
-export const infoColumns = (n: number): number => Math.min(3, Math.max(1, n));
+/** Information columns: like the status grid, at least two rows, at most three columns
+ * (2 values → stacked in one column; 6 → 3 × 2; 8 → 3 columns). */
+export const infoColumns = (n: number): number => Math.min(3, Math.max(1, Math.ceil(n / 2)));
 
 /** Two grey panels side by side, each a grid of label-over-value cells (designer, 30 Nov 2026 —
  * the key/value list ran long and left a wide empty gap): information in up to three columns on
