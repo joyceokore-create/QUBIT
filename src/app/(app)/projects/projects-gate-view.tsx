@@ -13,7 +13,7 @@ import { FilterChips, FilterSelect, ListToolbar, SearchField, type ActiveFilter,
 import { ListEmpty, TableCard, TableFooter } from "@/components/list/table-footer";
 import { useListUrl } from "@/components/list/use-list-url";
 import { paginate } from "@/lib/list-state";
-import { FOCUS, PRIMARY, THEAD, TROW } from "@/lib/surface";
+import { FOCUS, PRIMARY, THEAD, TROW, TROW_HOVER } from "@/lib/surface";
 import { GATE_KEYS, type GateState } from "@/lib/cockpit-gates";
 import {
   GATE_FILTER_KEYS,
@@ -183,7 +183,7 @@ export function ProjectsGateView({ rows: all, canCreate }: { rows: GateViewRow[]
                   <tr
                     key={r.id}
                     onClick={() => openProject(r.id)}
-                    className={`${TROW} cursor-pointer hover:[&>td]:bg-[var(--ds-surface2)]`}
+                    className={`${TROW} ${TROW_HOVER} cursor-pointer`}
                   >
                     <td className="max-w-[300px]">
                       <button

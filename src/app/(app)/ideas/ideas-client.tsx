@@ -21,7 +21,7 @@ import { useListUrl } from "@/components/list/use-list-url";
 import { matchesSearch, paginate } from "@/lib/list-state";
 import { matchesSubmitted, SUBMITTED_BUCKETS, SUBMITTED_LABEL } from "@/lib/list-buckets";
 import { formatDate } from "@/lib/dates";
-import { THEAD, TROW } from "@/lib/surface";
+import { THEAD, TROW, TROW_HOVER } from "@/lib/surface";
 import { cn } from "@/lib/utils";
 
 /**
@@ -220,7 +220,7 @@ export function IdeasClient({
               {rows.map((idea) => {
                 const open = idea.status === "New" || idea.status === "Reviewing";
                 return (
-                  <tr key={idea.id} className={cn(TROW, "align-top transition-colors hover:[&>td]:bg-[var(--ds-surface2)] [&>td]:align-top")}>
+                  <tr key={idea.id} className={cn(TROW, TROW_HOVER, "align-top [&>td]:align-top")}>
                     <td className="max-w-[420px]">
                       <span className="flex items-baseline gap-2">
                         <span className="min-w-0 font-semibold text-[var(--ds-ink)]">{idea.title}</span>

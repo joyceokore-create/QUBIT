@@ -13,7 +13,7 @@ import { ListEmpty, TableCard, TableFooter } from "@/components/list/table-foote
 import { useListUrl } from "@/components/list/use-list-url";
 import { matchesSearch, paginate } from "@/lib/list-state";
 import { COCKPIT_PHASES } from "@/lib/cockpit-gates";
-import { RAG_TOKEN, THEAD, TROW } from "@/lib/surface";
+import { RAG_TOKEN, THEAD, TROW, TROW_HOVER } from "@/lib/surface";
 import { cn } from "@/lib/utils";
 import { healthWord } from "@/lib/status-words";
 import { TabStrip } from "@/components/ui/tab-strip";
@@ -210,9 +210,9 @@ function ProjectsListView({ projects, canCreate }: { projects: ProjectRow[]; can
                   <tr
                     key={p.id}
                     onClick={() => openProject(p.id)}
-                    className={cn(TROW, "cursor-pointer transition-colors hover:bg-[var(--ds-surface2)]")}
+                    className={cn(TROW, TROW_HOVER, "cursor-pointer")}
                   >
-                    <td className="font-mono text-[11.5px] text-[var(--ds-ink3)]">{p.code}</td>
+                    <td className="font-mono text-[11.5px] whitespace-nowrap text-[var(--ds-ink3)]">{p.code}</td>
                     <td className="max-w-[320px]">
                       <button
                         type="button"

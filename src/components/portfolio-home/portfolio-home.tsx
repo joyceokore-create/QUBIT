@@ -31,7 +31,7 @@ import {
 } from "@/lib/portfolio-home";
 import { GATE_KEYS, stageOf } from "@/lib/cockpit-gates";
 import { dueChip } from "@/lib/decisions";
-import { FOCUS, PRIMARY, SECONDARY, TAB, TAB_ACTIVE_ON_CARD, TAB_COUNT, TABS_ROW, THEAD, TROW } from "@/lib/surface";
+import { FOCUS, PRIMARY, SECONDARY, TAB, TAB_ACTIVE_ON_CARD, TAB_COUNT, TABS_ROW, THEAD, TROW, TROW_HOVER } from "@/lib/surface";
 import { cn } from "@/lib/utils";
 
 /**
@@ -274,7 +274,7 @@ function PortfolioTable({ rows, onOpen }: { rows: PortfolioRow[]; onOpen: (id: s
       </thead>
       <tbody>
         {rows.map((r) => (
-          <tr key={r.id} onClick={() => onOpen(r.id)} className={cn(TROW, "cursor-pointer hover:[&>td]:bg-[var(--ds-surface2)]")}>
+          <tr key={r.id} onClick={() => onOpen(r.id)} className={cn(TROW, TROW_HOVER, "cursor-pointer")}>
             <td>
               <button
                 type="button"

@@ -15,7 +15,7 @@ import { LifecycleCards } from "@/components/portfolios/lifecycle-cards";
 import { NewIdeaDialog } from "@/app/(app)/ideas/ideas-client";
 import { matchesSearch, paginate } from "@/lib/list-state";
 import { HEALTH_LABEL, HEALTH_ORDER } from "@/lib/project-gate-view";
-import { FOCUS, PRIMARY, SECONDARY, TAB, TAB_ACTIVE, TAB_COUNT, TABS_ROW, THEAD, TROW } from "@/lib/surface";
+import { FOCUS, PRIMARY, SECONDARY, TAB, TAB_ACTIVE, TAB_COUNT, TABS_ROW, THEAD, TROW, TROW_HOVER } from "@/lib/surface";
 import { formatDayMonth } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import {
@@ -223,7 +223,7 @@ export function PortfoliosClient({
                 const ideaHref = `/ideas?q=${encodeURIComponent(r.name)}`;
                 const open = () => (r.kind === "project" ? openProject(r.id) : router.push(ideaHref));
                 return (
-                  <tr key={`${r.kind}:${r.id}`} onClick={open} className={`${TROW} cursor-pointer hover:[&>td]:bg-[var(--ds-surface2)]`}>
+                  <tr key={`${r.kind}:${r.id}`} onClick={open} className={`${TROW} ${TROW_HOVER} cursor-pointer`}>
                     <td className="max-w-[300px]">
                       {r.kind === "project" ? (
                         <button
