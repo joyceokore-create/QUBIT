@@ -42,3 +42,11 @@ export function isoWeeksOfMonth(month: string): string[] {
   }
   return weeks;
 }
+
+/** The month an ISO week belongs to (its Thursday's month) — the inverse of isoWeeksOfMonth. */
+export function monthOfIsoWeek(isoWeek: string): string {
+  const [y, w] = isoWeek.split("-W").map(Number) as [number, number];
+  const jan4 = new Date(Date.UTC(y, 0, 4));
+  const thursday = new Date(jan4.getTime() + ((w - 1) * 7 + (3 - ((jan4.getUTCDay() + 6) % 7))) * 86_400_000);
+  return `${thursday.getUTCFullYear()}-${String(thursday.getUTCMonth() + 1).padStart(2, "0")}`;
+}

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { refreshQaConflicts } from "@/server/qa-conflicts";
 import { isTestingCheckpoint } from "@/lib/testing-gates";
 import type { Prisma } from "@prisma/client";
 import { withTenant, type TenantContext } from "@/lib/tenant";
@@ -576,6 +577,8 @@ export async function setCheckpointState(
       if (input.cascade && input.state === "Done") await cascadeTx(tx, ctx, projectId, template.checkpoints, checkpoint.id, unitScope);
     }
   });
+  // QA plan — the project's own gate track is what QA's testing stages are compared with.
+  if (!scope?.orgUnitId && !scope?.moduleId) await refreshQaConflicts(ctx, projectId);
   return getProjectCheckpoints(ctx, projectId, scope);
 }
 

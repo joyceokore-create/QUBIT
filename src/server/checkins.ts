@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { monthOfIsoWeek } from "@/lib/iso-month";
+import { refreshQaConflicts } from "@/server/qa-conflicts";
 import { CHECKIN_NARRATIVE_MAX, CHECKIN_REASON_MIN, CHECKIN_REASON_REQUIRED, checkInNarrative } from "@/lib/checkin-schema";
 import type { Prisma } from "@prisma/client";
 import { withTenant, type TenantContext } from "@/lib/tenant";
@@ -352,12 +354,15 @@ export async function confirmCheckIn(
   input: ConfirmCheckInInputT,
   now = new Date(),
 ): Promise<CheckInView> {
-  return withTenant(ctx, async (tx) => {
+  const view = await withTenant(ctx, async (tx) => {
     const { row, draft } = await confirmCheckInTx(tx, ctx, projectId, input, now);
     const submittedToHeadAt = await submitToHeadTx(tx, ctx, row, now);
     const base = rowToView(row, draft.lines, now);
     return { ...base, submittedToHeadAt, ...(await dualTrack(tx, projectId, row.isoWeek, base.effectiveRag)) };
   });
+  // QA plan — the PM's side changed: compare QA's report for that month again.
+  await refreshQaConflicts(ctx, projectId, monthOfIsoWeek(view.isoWeek));
+  return view;
 }
 
 export const SaveCheckInDraftInput = z.object({

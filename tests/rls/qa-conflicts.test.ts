@@ -8,6 +8,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { prisma } from "@/lib/db";
 import { withTenant, type TenantContext } from "@/lib/tenant";
 import { confirmCheckIn } from "@/server/checkins";
+import { setCheckpointState } from "@/server/checkpoints";
 import { confirmQaReport, type QaProjectInputT } from "@/server/qa-reports";
 import { closeQaConflict, getProjectQa, listQaConflicts, QaConflictError, respondQaConflict } from "@/server/qa-conflicts";
 import { getQaMonth } from "@/server/qa-reports";
@@ -153,6 +154,40 @@ describe("QA vs PM conflicts", () => {
     const qaBrief = await getBriefExtras(qa, "HeadOfQA", [], NOW);
     expect(qaBrief.qaConflicts?.mine).toBe(false);
     expect(qaBrief.qaConflicts?.projects.some((p) => p.id === alpha)).toBe(true);
+  });
+
+  it("follows the PM's side too: a later update opens or closes a difference, and so does a gate", async () => {
+    const seed = { tenantId: rbId, userId: "seed" };
+    const bravo = (await withTenant(seed, (tx) => tx.project.create({ data: { tenantId: rbId, code: "QAC-B", name: "Conflict Bravo", type: "Project", priority: "Med", status: "OnTrack", leadUserId: pm.userId }, select: { id: true } }))).id;
+    try {
+      // QA reports first (Amber, SIT in progress); the PM hasn't updated yet → nothing to compare.
+      const qaView = view(bravo, { rag: "Amber", overallRaw: "AMBER", dimensions: [], environments: [{ name: "SIT", value: "In progress" }], issues: { total: 1, raisedText: "", open: 0, openText: "", severities: {} } });
+      expect((await confirmQaReport(qa, { qaReportId: await report(), projects: [qaView] }, NOW)).conflicts.opened).toBe(0);
+      // The PM then confirms Green → the status difference opens on the PM's own action.
+      await confirmCheckIn(pm, bravo, { narrative: "On track.", ragOverride: "Green", overrideReason: "All milestones met." }, NOW);
+      const afterGreen = await listQaConflicts(head, { projectId: bravo, openOnly: true });
+      expect(afterGreen.map((c) => c.kind)).toEqual(["rag"]);
+      // …and re-confirming Amber closes it again.
+      await confirmCheckIn(pm, bravo, { narrative: "At risk now.", ragOverride: "Amber", overrideReason: "Vendor slipped a week." }, NOW);
+      expect((await listQaConflicts(head, { projectId: bravo, openOnly: true })).filter((c) => c.kind === "rag")).toEqual([]);
+      // A testing gate marked Done while QA says SIT is in progress → a stage difference.
+      const tpl = await withTenant(seed, (tx) => tx.checkpointTemplate.create({ data: { tenantId: rbId, name: "QAC template", checkpoints: { create: [{ tenantId: rbId, name: "SIT", orderIndex: 1 }] } }, select: { id: true, checkpoints: { select: { id: true } } } }));
+      await withTenant(seed, (tx) => tx.project.update({ where: { id: bravo }, data: { checkpointTemplateId: tpl.id } }));
+      await setCheckpointState(head, bravo, { checkpointId: tpl.checkpoints[0]!.id, state: "Done", overrideReason: "Signed off in the steering meeting." } as never);
+      const stage = (await listQaConflicts(head, { projectId: bravo, openOnly: true })).find((c) => c.kind === "environment");
+      expect(stage).toMatchObject({ qaValue: "SIT: In progress", pmValue: "SIT: Done" });
+      await withTenant(seed, async (tx) => {
+        await tx.project.update({ where: { id: bravo }, data: { checkpointTemplateId: null } });
+        await tx.checkpointTemplate.delete({ where: { id: tpl.id } });
+      });
+    } finally {
+      await withTenant(seed, async (tx) => {
+        const ids = (await tx.qaConflict.findMany({ where: { projectId: bravo }, select: { id: true } })).map((c) => c.id);
+        await tx.domainEvent.deleteMany({ where: { entityId: { in: [...ids, bravo] } } });
+        await tx.checkIn.deleteMany({ where: { projectId: bravo } });
+        await tx.project.delete({ where: { id: bravo } });
+      });
+    }
   });
 
   it("another tenant sees no conflicts", async () => {

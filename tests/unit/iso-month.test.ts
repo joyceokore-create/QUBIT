@@ -24,3 +24,14 @@ describe("iso-month", () => {
     expect(all).toHaveLength(53);
   });
 });
+
+describe("monthOfIsoWeek", () => {
+  it("is the month of the week's Thursday — the inverse of isoWeeksOfMonth", async () => {
+    const { monthOfIsoWeek } = await import("@/lib/iso-month");
+    expect(monthOfIsoWeek("2026-W48")).toBe("2026-11");
+    expect(monthOfIsoWeek("2026-W49")).toBe("2026-12");
+    expect(monthOfIsoWeek("2026-W01")).toBe("2026-01");
+    expect(monthOfIsoWeek("2027-W53")).toBe("2028-01");
+    for (const m of ["2026-01", "2026-06", "2026-11", "2026-12"]) for (const w of isoWeeksOfMonth(m)) expect(monthOfIsoWeek(w)).toBe(m);
+  });
+});

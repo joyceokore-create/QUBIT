@@ -92,6 +92,23 @@ export async function reconcileQaConflicts(tx: Prisma.TransactionClient, ctx: Te
   return { opened, closed };
 }
 
+/**
+ * A PM confirmed an update, or a gate on the project's own track changed: compare QA's view
+ * again so the differences follow the PM's side too (not only QA's confirm). `month` is the
+ * month the update belongs to; a gate change uses QA's latest month for the project. Runs in
+ * its own transaction after the PM's change and never fails it.
+ */
+export async function refreshQaConflicts(ctx: TenantContext, projectId: string, month?: string | null): Promise<void> {
+  try {
+    await withTenant(ctx, async (tx) => {
+      const qa = await tx.qaProjectReport.findFirst({ where: { projectId, ...(month ? { month } : {}) }, orderBy: { month: "desc" }, select: { id: true } });
+      if (qa) await reconcileQaConflicts(tx, ctx, qa.id);
+    });
+  } catch (e) {
+    console.error("[qa-conflicts] refresh failed", e instanceof Error ? e.message : e);
+  }
+}
+
 export interface QaConflictView {
   id: string;
   projectId: string;
