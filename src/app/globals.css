@@ -961,9 +961,9 @@ input, textarea, [contenteditable="true"] { caret-color: var(--brand); }
 :root { --brief-bg: color-mix(in oklab, var(--brand) 60%, black); --brief-ink: #ffffff; }
 [data-tenant="riverbank"] { --brief-bg: #a3161c; }
 
-/* One typeface (--font-app): the former monospace/metric faces are gone, so codes and
-   figures keep aligned columns with Inter's tabular digits instead. */
-.font-mono,
+/* One typeface (--font-app): figures (font-data) keep aligned columns with Inter's tabular
+   digits. Codes (font-mono) don't — Inter's tabular figures also widen the hyphen, so
+   "RBS-09" read "RBS - 09". */
 .font-data {
   font-variant-numeric: tabular-nums;
 }

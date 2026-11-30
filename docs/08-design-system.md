@@ -41,7 +41,9 @@ as inline CSS variables on a wrapper element; everything else references the var
 
 - **One typeface for everything:** Inter (300–800) for headings, body, numbers and codes,
   in every tenant and on pre-auth pages. Base size 13px, line-height 1.5.
-- Numbers and codes (`font-mono`, `font-data`) use Inter's tabular digits so columns align.
+- Figures that line up in columns (`font-data`, `tabular-nums`, PDF number columns) use Inter's
+  tabular digits. Codes and running text don't: Inter's tabular figures also widen the hyphen
+  ("RBS-09" would read "RBS - 09").
 - Self-hosted from `src/app/fonts` via `next/font/local` and exposed as `--font-app`
   (`src/app/layout.tsx`); never `next/font/google` (it broke the production Docker build).
 - To change the app's typeface, replace the font file and the `src` in `layout.tsx`; all font
