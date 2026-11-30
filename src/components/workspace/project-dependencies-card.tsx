@@ -149,7 +149,7 @@ export function ProjectDependenciesCard({
             value={pick}
             onValueChange={setPick}
             size="sm"
-            options={[{ value: "", label: "— waits on which project? —" }, ...candidates.map((p) => ({ value: p.id, label: `${p.code} · ${p.name}` }))]}
+            options={[{ value: "", label: "Pick the project it waits on" }, ...candidates.map((p) => ({ value: p.id, label: `${p.code} · ${p.name}` }))]}
           />
           {fe.errors.dependsOnProjectId && <FieldError id={`${fe.idOf("dependsOnProjectId")}-error`}>{fe.errors.dependsOnProjectId}</FieldError>}
           <input

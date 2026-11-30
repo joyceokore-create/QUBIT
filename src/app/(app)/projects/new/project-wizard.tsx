@@ -447,7 +447,7 @@ export function ProjectWizard({
                 value={d.portfolioId}
                 onValueChange={(v) => set({ portfolioId: v, programmeId: "", marketsTouched: false, marketIds: [] })}
                 className="mt-1.5"
-                options={[{ value: "", label: "— pick a portfolio —" }, ...portfolios.map((p) => ({ value: p.id, label: `${p.name} (${p.category})` }))]}
+                options={[{ value: "", label: "Pick a portfolio" }, ...portfolios.map((p) => ({ value: p.id, label: `${p.name} (${p.category})` }))]}
               />
               <Err fe={fe} field="portfolioId" />
             </div>
@@ -459,7 +459,7 @@ export function ProjectWizard({
                 onValueChange={(v) => set({ programmeId: v })}
                 className="mt-1.5"
                 disabled={!d.portfolioId}
-                options={[{ value: "", label: "— none —" }, ...programmes.filter((pg) => pg.portfolioId === d.portfolioId).map((pg) => ({ value: pg.id, label: pg.name }))]}
+                options={[{ value: "", label: "No programme" }, ...programmes.filter((pg) => pg.portfolioId === d.portfolioId).map((pg) => ({ value: pg.id, label: pg.name }))]}
               />
               <Err fe={fe} field="programmeId" />
             </div>
@@ -674,7 +674,7 @@ export function ProjectWizard({
                           onValueChange={(v) => setRow(i, { userId: v })}
                           className="mt-1.5"
                           options={[
-                            { value: "", label: "— unfilled → resource request —" },
+                            { value: "", label: "Unfilled (raise a resource request)" },
                             ...people.map((pp) => ({
                               value: pp.userId,
                               label: `${pp.name} · ${pp.totalPct}% booked${pp.onLeaveUntil ? " · on leave" : ""}`,

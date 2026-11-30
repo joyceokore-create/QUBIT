@@ -138,7 +138,7 @@ export function EditPortfolioDialog({
               aria-describedby={fe.errors.ownerId ? "edit-portfolio-owner-error" : undefined}
               value={ownerId}
               onValueChange={setOwnerId}
-              options={[{ value: "", label: "— no owner —" }, ...owners.map((o) => ({ value: o.id, label: o.name ?? "Unnamed" }))]}
+              options={[{ value: "", label: "No owner" }, ...owners.map((o) => ({ value: o.id, label: o.name ?? "Unnamed" }))]}
             />
             {fe.errors.ownerId && <FieldError id="edit-portfolio-owner-error">{fe.errors.ownerId}</FieldError>}
           </div>

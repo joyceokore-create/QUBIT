@@ -142,7 +142,7 @@ export function StaffingClient({
           <div className="mt-3 grid gap-3 sm:grid-cols-5">
             <div className="sm:col-span-2">
               <label htmlFor={fe.idOf("projectId")} className={LABEL}>Project</label>
-              <SelectField {...fe.bind("projectId")} className="mt-1.5" value={projectId} onValueChange={setProjectId} options={[{ value: "", label: "— pick —" }, ...projects.map((p) => ({ value: p.id, label: `${p.code} · ${p.name}` }))]} />
+              <SelectField {...fe.bind("projectId")} className="mt-1.5" value={projectId} onValueChange={setProjectId} options={[{ value: "", label: "Pick a project" }, ...projects.map((p) => ({ value: p.id, label: `${p.code} · ${p.name}` }))]} />
               {fe.errors.projectId && <div className="mt-1.5"><FieldError id={`${fe.idOf("projectId")}-error`}>{fe.errors.projectId}</FieldError></div>}
             </div>
             <div>

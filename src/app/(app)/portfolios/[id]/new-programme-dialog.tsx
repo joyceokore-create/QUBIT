@@ -82,7 +82,7 @@ export function NewProgrammeDialog({
               {...fe.bind("portfolioId")}
               value={parentId}
               onValueChange={setParentId}
-              options={[{ value: "", label: "— pick —" }, ...portfolios.map((p) => ({ value: p.id, label: p.name }))]}
+              options={[{ value: "", label: "Pick a portfolio" }, ...portfolios.map((p) => ({ value: p.id, label: p.name }))]}
             />
           </Field>
         )}

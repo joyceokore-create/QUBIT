@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
  * when the menu closes rather than when focus moves into it, so a required field doesn't flag
  * itself mid-choice.
  *
- * An empty-string option ("No suggestion", "All", "— none —") works like the native one: it's
+ * An empty-string option ("No suggestion", "No owner", "All") works like the native one: it's
  * mapped to an internal sentinel because the primitive treats "" as "no selection".
  */
 

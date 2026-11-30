@@ -228,7 +228,7 @@ export function PortfolioWizard({
                   aria-invalid={fe.errors.ownerId ? true : undefined}
                   aria-describedby={fe.errors.ownerId ? "pf-ownerId-error" : undefined}
                   className="mt-1.5"
-                  options={[{ value: "", label: "— none yet —" }, ...owners.map((o) => ({ value: o.id, label: `${o.name}${o.id === selfId ? " (me)" : ""}` }))]}
+                  options={[{ value: "", label: "No owner yet" }, ...owners.map((o) => ({ value: o.id, label: `${o.name}${o.id === selfId ? " (me)" : ""}` }))]}
                 />
                 {fe.errors.ownerId ? (
                   <div className="mt-1"><FieldError id="pf-ownerId-error">{fe.errors.ownerId}</FieldError></div>
@@ -317,7 +317,7 @@ export function PortfolioWizard({
             <tbody>
               {[
                 ["Name", d.name.trim() || "—"],
-                ["Owner", owners.find((o) => o.id === d.ownerId)?.name ?? "— none yet —"],
+                ["Owner", owners.find((o) => o.id === d.ownerId)?.name ?? "No owner yet"],
                 ["Category", d.category],
                 ["Lens", d.viewKind === "Rollout" ? "Rollout (heat map on)" : "Pipeline"],
                 [
