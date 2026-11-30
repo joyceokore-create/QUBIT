@@ -1,5 +1,5 @@
 import { DEFAULT_TIME_ZONE, formatDate, formatDayMonth } from "@/lib/dates";
-import { bullets, health, labReport, prose, proseLines, raw, section, stacked, statusCell, statusMarker, table, type Cell, type MarkerKind, type Notice, type Row, type StatusItem } from "@/server/pdf/blocks";
+import { bullets, health, labReport, prose, proseLines, ragCell, raw, section, stacked, statusCell, statusMarker, table, type Cell, type MarkerKind, type Notice, type Row, type StatusItem } from "@/server/pdf/blocks";
 import type { Orientation } from "@/server/pdf/shell";
 import type { DigestReportData, DigestRow, GateCell, ProjectReportData, TableReportData } from "@/server/pdf/report-data";
 import type { ReportCell } from "@/server/custom-reports";
@@ -224,10 +224,10 @@ function rowCheckIn(r: DigestRow): Cell {
 
 function digestRow(r: DigestRow): Cell[] {
   return [
-    stacked(r.name, [r.code, r.pmName].filter(Boolean).join(" · ")),
-    raw(`${health(r.rag).html}${r.checkIn !== "Confirmed" ? `<span class="sub">computed</span>` : ""}`),
+    stacked(r.name, [r.code, r.pmName].filter(Boolean).join(" · "), { bold: true }),
+    ragCell(r.rag, r.checkIn !== "Confirmed" ? "computed" : null),
     rowCheckIn(r),
-    stacked(r.stage, r.marketSummary),
+    stacked(r.stage, r.marketSummary, { bold: true }),
     r.narrative ?? raw(`<span class="nil">${r.checkIn === "Confirmed" ? "No line this week." : "Not yet sent — computed status shown."}</span>`),
   ];
 }
@@ -249,6 +249,7 @@ export function renderDigest(d: DigestReportData, opts: RenderOptions = {}): Ren
     subtitle: `Project status report · ${d.week.range} · ${d.tenantName}`,
     generatedAt: d.week.generatedAt,
     attention: approved ? null : { kind: "attention", label: "Draft:", text: "not yet approved by the Head — computed status is shown where a PM has not confirmed." },
+    ragKey: { notRated: d.groups.some((g) => g.rows.some((r) => !r.rag)) },
     info: {
       title: "Report information",
       rows: [

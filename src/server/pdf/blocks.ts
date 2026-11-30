@@ -1,5 +1,5 @@
 import { QUBIT_LOGO_SVG } from "@/server/pdf/brand";
-import { esc, footerTemplate, labDocument, printSpec, safeColor, stamp, zoneLabel, type Orientation, type Tone } from "@/server/pdf/shell";
+import { esc, footerTemplate, labDocument, printSpec, safeColor, stamp, TONE, zoneLabel, type Orientation, type Tone } from "@/server/pdf/shell";
 import { healthKey, healthWord, type HealthKey } from "@/lib/status-words";
 import { toTitleCase } from "@/lib/title-case";
 import type { RenderPdfOptions } from "@/server/pdf/render";
@@ -15,9 +15,11 @@ import type { RenderPdfOptions } from "@/server/pdf/render";
  * so a person's text can never be interpolated unescaped.
  */
 
-/** Markup produced by a block — passes through a table cell or status value unescaped. */
+/** Markup produced by a block — passes through a table cell or status value unescaped.
+ * `td` is a class for the table cell holding it (e.g. a solid RAG fill); ignored elsewhere. */
 export interface RawHtml {
   readonly html: string;
+  readonly td?: string;
 }
 export const raw = (html: string): RawHtml => ({ html });
 const isRaw = (v: unknown): v is RawHtml => typeof v === "object" && v !== null && "html" in v;
@@ -57,6 +59,24 @@ export function health(value: string | null | undefined): RawHtml {
   return toneWord(healthWord(value), k ? HEALTH_TONE[k] : "muted");
 }
 
+const RAG_WORD: Record<HealthKey, string> = { ok: "Green", warn: "Amber", bad: "Red" };
+
+/** A RAG table cell filled solid in its colour with GREEN / AMBER / RED in white (unrated →
+ * grey NOT RATED), plus an optional small second line ("computed"). Tables only — the panels
+ * keep health()'s coloured words. */
+export function ragCell(value: string | null | undefined, sub?: string | null): RawHtml {
+  const k = healthKey(value);
+  const word = k ? RAG_WORD[k] : "Not rated";
+  return { html: `${esc(word.toUpperCase())}${sub ? `<span class="rsub">${esc(sub)}</span>` : ""}`, td: `rag rag-${k ? HEALTH_TONE[k] : "muted"}` };
+}
+
+/** "RAG key: ■ Green (on track) ■ Amber (at risk) ■ Red (off track)" in QUBIT's meanings, so
+ * the key agrees with the Status panel on the same page. `notRated` adds the grey square. */
+export function ragKey(notRated = false): string {
+  const items: [Tone, string][] = [["ok", "Green (on track)"], ["warn", "Amber (at risk)"], ["bad", "Red (off track)"], ...(notRated ? ([["muted", "Not rated"]] as [Tone, string][]) : [])];
+  return `<div class="key"><b>RAG key:</b>${items.map(([t, w]) => `<span><span class="sw" style="background:${TONE[t]}"></span>${esc(w)}</span>`).join("")}</div>`;
+}
+
 export function toneWord(word: string, tone: Tone): RawHtml {
   return raw(`<span class="st tone-${tone}">${esc(word)}</span>`);
 }
@@ -82,11 +102,17 @@ export function statusCell(value: string): Cell {
 
 // ── Blocks ─────────────────────────────────────────────────────────────────────────────
 
-/** QUBIT logo │ title (+ optional subtitle) on the left; "Report Date" + date/time right. */
-export function header(title: string, reportDate: string, subtitle?: string | null): string {
-  return `<header class="hd"><div class="hd-l"><span class="hd-logo">${QUBIT_LOGO_SVG}</span><span class="hd-bar"></span><div style="min-width:0"><div class="hd-title">${esc(title)}</div>${
+/** QUBIT logo │ title (+ optional subtitle), over a thin rule in the tenant's brand colour. */
+export function header(title: string, brandColor: string, subtitle?: string | null): string {
+  return `<header class="hd" style="border-bottom-color:${safeColor(brandColor)}"><div class="hd-l"><span class="hd-logo">${QUBIT_LOGO_SVG}</span><span class="hd-bar"></span><div style="min-width:0"><div class="hd-title">${esc(title)}</div>${
     subtitle ? `<div class="hd-sub">${esc(toTitleCase(subtitle))}</div>` : ""
-  }</div></div><div class="hd-r"><div class="hd-k">Report Date</div><div class="hd-v">${esc(reportDate)}</div></div></header>`;
+  }</div></div></header>`;
+}
+
+/** The grey details line under the header: "Date: 30 November 2026   Classification: Internal and Confidential". */
+export function details(date: Date, timeZone: string): string {
+  const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone }).format(date);
+  return `<div class="meta"><span>Date: ${esc(day)}</span><span>Classification: Internal and Confidential</span></div>`;
 }
 
 export interface Notice {
@@ -145,21 +171,26 @@ export type Row = Cell[] | { group: string };
 
 /** A plain table: rules only, no fills; colour only on status words inside the cells. */
 export function table(columns: Column[], rows: Row[]): string {
-  const cls = (c: Column | undefined) => (c?.align === "right" ? ` class="r"` : "");
+  const cls = (c: Column | undefined, v?: Cell) => {
+    const names = [c?.align === "right" ? "r" : "", isRaw(v) && v.td ? v.td : ""].filter(Boolean).join(" ");
+    return names ? ` class="${esc(names)}"` : "";
+  };
   const head = columns.map((c) => `<th${cls(c)}${c.width ? ` style="width:${esc(c.width)}"` : ""}>${esc(toTitleCase(c.label))}</th>`).join("");
   const body = rows
     .map((r) =>
       Array.isArray(r)
-        ? `<tr>${r.map((v, i) => `<td${cls(columns[i])}>${cell(v)}</td>`).join("")}</tr>`
+        ? `<tr>${r.map((v, i) => `<td${cls(columns[i], v)}>${cell(v)}</td>`).join("")}</tr>`
         : `<tr><td class="g" colspan="${columns.length}">${esc(r.group)}</td></tr>`,
     )
     .join("");
   return `<table class="t"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
 }
 
-/** A primary line with a grey second line beneath it, for one table cell. */
-export function stacked(main: string, sub: string | null | undefined): RawHtml {
-  return raw(`${esc(main)}${sub ? `<span class="sub">${esc(sub)}</span>` : ""}`);
+/** A primary line with a grey second line beneath it, for one table cell. `bold` sets the
+ * primary line bold (a project name, a stage), as in the RAG table layout. */
+export function stacked(main: string, sub: string | null | undefined, opts: { bold?: boolean } = {}): RawHtml {
+  const m = opts.bold ? `<span class="m">${esc(main)}</span>` : esc(main);
+  return raw(`${m}${sub ? `<span class="sub">${esc(sub)}</span>` : ""}`);
 }
 
 export function bullets(items: string[]): string {
@@ -198,8 +229,10 @@ export interface LabReport {
   title: string;
   subtitle?: string | null;
   generatedAt: Date;
-  /** The single thing that needs attention; null → the confidentiality line. */
+  /** The single thing that needs attention (shown under the details line), or null. */
   attention: Notice | null;
+  /** Show the RAG key under the details line (reports whose tables carry RAG cells). */
+  ragKey?: { notRated?: boolean } | null;
   info: { title: string; rows: [string, Cell][] };
   status: { title: string; items: StatusItem[] };
   /** Pre-rendered section() blocks, in order. */
@@ -208,16 +241,17 @@ export interface LabReport {
   source: string;
 }
 
-/** Header → notice → panels → sections, plus the footer spec. When the notice is spent on an
- * attention item, the confidentiality line moves into the footer so it is never lost. */
+/** Header → details line (date, classification) → RAG key → attention notice → panels →
+ * sections, plus the footer spec. The classification lives in the details line, so there is
+ * no separate confidentiality notice. */
 export function labReport(r: LabReport): { html: string; spec: RenderPdfOptions } {
-  const n = r.attention ?? confidential(r.tenantName);
   const body = [
-    header(r.title, stamp(r.generatedAt, r.timeZone), r.subtitle),
-    notice(n, r.brandColor),
+    header(r.title, r.brandColor, r.subtitle),
+    details(r.generatedAt, r.timeZone),
+    r.ragKey ? ragKey(r.ragKey.notRated) : "",
+    r.attention ? notice(r.attention, r.brandColor) : "",
     summaryPanels(r.info, r.status),
     ...r.sections,
   ].join("");
-  const source = r.attention ? `Confidential — ${r.tenantName} internal use · ${r.source}` : r.source;
-  return { html: labDocument(r.docTitle, r.orientation, body), spec: printSpec(r.orientation, footer(source, r.generatedAt, r.timeZone)) };
+  return { html: labDocument(r.docTitle, r.orientation, body), spec: printSpec(r.orientation, footer(r.source, r.generatedAt, r.timeZone)) };
 }

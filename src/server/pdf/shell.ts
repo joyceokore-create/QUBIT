@@ -67,7 +67,13 @@ const css = (orientation: Orientation) => `
   p { margin: 0; }
   .doc { display: flex; flex-direction: column; gap: 12px; }
 
-  .hd { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding-bottom: 10px; border-bottom: 1px solid ${INK.rule}; }
+  /* Designer, 30 Nov 2026: a thin brand-coloured rule under the header (colour set inline by
+     header()), then one grey details line (date, classification) and, on RAG reports, the key. */
+  .hd { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding-bottom: 10px; border-bottom: 2px solid; }
+  .meta { display: flex; flex-wrap: wrap; column-gap: 28px; row-gap: 2px; font-size: 10px; color: ${INK.muted}; margin-top: -4px; }
+  .key { font-size: 10px; color: ${INK.body}; display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; row-gap: 2px; }
+  .key b { font-weight: 700; color: ${INK.text}; }
+  .key .sw { display: inline-block; width: 8px; height: 8px; margin-right: 4px; vertical-align: -0.5px; }
   .hd-l { display: flex; align-items: center; gap: 12px; min-width: 0; }
   .hd-logo { display: inline-block; height: 22px; width: 72px; flex: none; }
   .hd-logo svg { height: 100%; width: 100%; display: block; }
@@ -113,6 +119,13 @@ const css = (orientation: Orientation) => `
   .t th.r, .t td.r { text-align: right; }
   .t td.g { padding-top: 8px; font-size: 9.5px; font-weight: 700; color: ${INK.muted}; text-transform: uppercase; letter-spacing: .06em; border-bottom: 1px solid ${INK.rule}; }
   .t .sub { display: block; font-size: 9.5px; color: ${INK.muted}; }
+  .t .m { font-weight: 700; color: ${INK.text}; }
+  /* Designer, 30 Nov 2026: a RAG cell is filled solid in its status colour with the word in
+     white bold capitals, centred (ragCell() in blocks.ts). The TONE fills keep white text at
+     ≥ 5:1 (lighter ambers/greens fall under 4.5:1). */
+  .t td.rag { color: #fff; font-weight: 700; font-size: 9.5px; letter-spacing: .04em; text-align: center; vertical-align: middle; border-bottom-color: #fff; }
+  .t td.rag .rsub { display: block; font-size: 8.5px; font-weight: 500; letter-spacing: 0; opacity: .88; }
+  ${(Object.keys(TONE) as Tone[]).map((t) => `.t td.rag-${t} { background: ${TONE[t]}; }`).join("\n  ")}
   .t .nil { color: ${INK.faint}; }
   thead { display: table-header-group; }
   tr { break-inside: avoid; page-break-inside: avoid; }
