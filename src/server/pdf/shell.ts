@@ -25,11 +25,11 @@ export type Tone = "ok" | "warn" | "bad" | "info" | "muted";
 export const TONE: Record<Tone, string> = { ok: "#15803d", warn: "#b45309", bad: "#b91c1c", info: "#1d4ed8", muted: "#6b6b6b" };
 
 /** Fills for solid status cells (and the RAG key's squares). Mostly TONE with white text; amber
- * is a burnt orange with white text instead (designer, 30 Nov 2026: TONE.warn read brown as a large
- * fill; #c2410c keeps white text at 5.2:1, where a true amber fails 4.5:1). */
+ * is a true amber with dark text instead (designer, 30 Nov 2026: TONE.warn read brown as a large
+ * fill, and a true amber fails 4.5:1 with white text — #d97706 with ink is 5.1:1). */
 export const RAG_FILL: Record<Tone, { bg: string; fg: string }> = {
   ok: { bg: TONE.ok, fg: "#fff" },
-  warn: { bg: "#c2410c", fg: "#fff" },
+  warn: { bg: "#d97706", fg: INK.text },
   bad: { bg: TONE.bad, fg: "#fff" },
   info: { bg: TONE.info, fg: "#fff" },
   muted: { bg: TONE.muted, fg: "#fff" },
