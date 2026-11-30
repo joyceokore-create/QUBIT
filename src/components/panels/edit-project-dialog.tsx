@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Pencil } from "lucide-react";
+import { SECONDARY } from "@/lib/surface";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Field } from "@/components/ui/drawer";
@@ -117,8 +118,9 @@ export function EditProjectDialog({ project, onUpdated }: EditProjectDialogProps
 
   return (
     <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) { setError(null); fe.reset(); } }}>
-      <DialogTrigger render={<Button variant="ghost" size="icon-sm" aria-label="Edit project" />}>
-        <Pencil className="h-3.5 w-3.5" />
+      {/* Designer, 30 Nov 2026: a labelled secondary button, like Request to Join. */}
+      <DialogTrigger render={<button type="button" className={SECONDARY} />}>
+        <Pencil className="size-3.5" aria-hidden /> Edit Project
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>

@@ -15,6 +15,7 @@ import { registerOpenCount } from "@/server/project-register";
 import { getProjectSetup } from "@/server/project-setup";
 import { listProjectInstances } from "@/server/project-instances";
 import { getTenantTimeZone } from "@/server/preferences";
+import { pdfAvailable } from "@/server/pdf/render";
 import { buildGateGrid } from "@/lib/gate-grid";
 import { Forbidden } from "@/components/forbidden";
 import { ProjectWorkspace } from "@/components/workspace/project-workspace";
@@ -171,6 +172,7 @@ export default async function ProjectWorkspacePage({
   return (
     <ProjectWorkspace
       data={data}
+      canPdf={await pdfAvailable()}
       gateGrid={gateGrid}
       pmName={p.leadName}
       members={members.map((m) => ({ name: m.name }))}
