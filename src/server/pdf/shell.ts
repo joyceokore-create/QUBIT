@@ -97,14 +97,11 @@ const css = (orientation: Orientation) => `
   .panels { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; break-inside: avoid; }
   .panel { background: ${INK.panel}; border-radius: 6px; padding: 10px 12px; min-width: 0; }
   .panel-t { font-size: 11px; font-weight: 700; color: ${INK.text}; margin-bottom: 6px; }
-  .kv { width: 100%; border-collapse: collapse; }
-  .kv td { padding: 2px 0; vertical-align: top; }
-  .kv td.k { color: ${INK.muted}; width: 38%; padding-right: 10px; }
-  .kv td.v { color: ${INK.text}; font-weight: 500; }
-  .grid { display: grid; column-gap: 18px; row-gap: 3px; }
-  .gi { display: flex; justify-content: space-between; gap: 10px; padding: 2px 0; min-width: 0; }
-  .gi .k { color: ${INK.muted}; }
-  .gi .v { font-weight: 600; text-align: right; }
+  /* Label-over-value cells in the summary panels (summaryPanels in blocks.ts). */
+  .kvg { display: grid; column-gap: 18px; row-gap: 9px; }
+  .kvi { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+  .kvi .k { font-size: 9.5px; color: ${INK.muted}; }
+  .kvi .v { font-size: 11px; font-weight: 600; color: ${INK.text}; overflow-wrap: anywhere; }
 
   .sec { break-inside: auto; }
   .sec-t { font-size: 11.5px; font-weight: 700; margin: 0 0 5px; break-after: avoid; }

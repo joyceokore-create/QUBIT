@@ -130,19 +130,25 @@ export interface StatusItem {
   tone?: Tone;
 }
 
-/** Status grid columns: one column up to 3 items, two beyond. */
-export const statusColumns = (n: number): 1 | 2 => (n > 3 ? 2 : 1);
+/** Status grid columns: the items always fill two rows (4 → 2 × 2, 5–6 → 3 × 2, 7–8 → 4 × 2). */
+export const statusColumns = (n: number): number => Math.min(4, Math.max(1, Math.ceil(n / 2)));
 
-/** Two grey panels side by side: key-value information on the left, a status grid on the right. */
+/** Information columns: up to three, fewer when there are only one or two values. */
+export const infoColumns = (n: number): number => Math.min(3, Math.max(1, n));
+
+/** Two grey panels side by side, each a grid of label-over-value cells (designer, 30 Nov 2026 —
+ * the key/value list ran long and left a wide empty gap): information in up to three columns on
+ * the left, the status counts or words in two rows on the right. */
 export function summaryPanels(info: { title: string; rows: [string, Cell][] }, status: { title: string; items: StatusItem[] }): string {
-  const rows = info.rows.map(([k, v]) => `<tr><td class="k">${esc(toTitleCase(k))}</td><td class="v">${cell(v)}</td></tr>`).join("");
+  const rows = info.rows.map(([k, v]) => `<div class="kvi"><span class="k">${esc(toTitleCase(k))}</span><span class="v">${cell(v)}</span></div>`).join("");
   const items = status.items
     .map((s) => {
       const v = s.tone && !isRaw(s.value) ? `<span class="st tone-${s.tone}">${cell(s.value)}</span>` : cell(s.value);
-      return `<div class="gi"><span class="k">${esc(toTitleCase(s.label))}</span><span class="v">${v}</span></div>`;
+      return `<div class="kvi"><span class="k">${esc(toTitleCase(s.label))}</span><span class="v">${v}</span></div>`;
     })
     .join("");
-  return `<div class="panels"><div class="panel"><div class="panel-t">${esc(toTitleCase(info.title))}</div><table class="kv"><tbody>${rows}</tbody></table></div><div class="panel"><div class="panel-t">${esc(toTitleCase(status.title))}</div><div class="grid" style="grid-template-columns:repeat(${statusColumns(status.items.length)},1fr)">${items}</div></div></div>`;
+  const grid = (n: number) => `class="kvg" style="grid-template-columns:repeat(${n},minmax(0,1fr))"`;
+  return `<div class="panels"><div class="panel"><div class="panel-t">${esc(toTitleCase(info.title))}</div><div ${grid(infoColumns(info.rows.length))}>${rows}</div></div><div class="panel"><div class="panel-t">${esc(toTitleCase(status.title))}</div><div ${grid(statusColumns(status.items.length))}>${items}</div></div></div>`;
 }
 
 /** "Name (N)" + body, or a grey "None" box when the section is empty. `count: null` is a
