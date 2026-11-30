@@ -32,6 +32,8 @@ export const NUDGE_SIGNALS = [
   "checkin_unsent_to_head",
   // Milestone B: the Head's on-demand "Nudge all" — this week's status update not sent.
   "checkin_unsent",
+  // QA plan B3: QA's monthly report differs from the PM's and nobody has answered it.
+  "qa_conflict_open",
 ] as const;
 export type NudgeSignal = (typeof NUDGE_SIGNALS)[number];
 
@@ -298,6 +300,26 @@ export async function collectCandidates(tx: Prisma.TransactionClient, now: Date)
         recipientsByLevel: [pm(c.projectId)],
       });
     }
+  }
+
+  // QA plan B3 — a difference between QA's monthly report and the PM's, still unanswered.
+  const qaConflicts = await tx.qaConflict.findMany({
+    where: { state: "open", createdAt: { lt: new Date(now.getTime() - T.qaConflictRemindBusinessDays * day) } },
+    select: { id: true, projectId: true, detail: true, createdAt: true, project: { select: { name: true } } },
+  });
+  for (const c of qaConflicts) {
+    const age = businessDaysBetween(c.createdAt, now);
+    if (age < T.qaConflictRemindBusinessDays) continue; // calendar prefilter over-selects
+    candidates.push({
+      signal: "qa_conflict_open",
+      entityType: "qa_conflict",
+      entityId: c.id,
+      projectId: c.projectId,
+      message: `QA's report differs on ${c.project.name} and hasn't been answered for ${age} business days: ${c.detail.slice(0, 100)}`,
+      link: `/projects/${c.projectId}?tab=Delivery`,
+      level: age >= T.qaConflictHeadBusinessDays ? 2 : 0,
+      recipientsByLevel: [pm(c.projectId), pm(c.projectId), [...new Set([...headsOfProjects, ...headsOfQa])]],
+    });
   }
 
   return candidates;

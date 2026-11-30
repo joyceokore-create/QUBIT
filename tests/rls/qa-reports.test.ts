@@ -125,7 +125,7 @@ describe("monthly QA report — preview and confirm", () => {
     disconnectLumi();
     const p = await previewQaReport(qa, docx("v1"), "qa-v1.docx", { month: "2026-11" }, NOW);
     const first = await confirmQaReport(qa, { qaReportId: p.qaReportId, projects: [view(alpha, "Amber")] }, NOW);
-    expect(first).toEqual({ month: "2026-11", saved: [{ projectId: alpha, code: "QAR-A", replaced: false }] });
+    expect(first).toMatchObject({ month: "2026-11", saved: [{ projectId: alpha, code: "QAR-A", replaced: false }] });
     const p2 = await previewQaReport(qa, docx("v2"), "qa-v2.docx", { month: "2026-11" }, NOW);
     const second = await confirmQaReport(qa, { qaReportId: p2.qaReportId, projects: [view(alpha, "Red")] }, NOW);
     expect(second.saved[0]!.replaced).toBe(true);

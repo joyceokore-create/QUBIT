@@ -12,12 +12,15 @@ import { matchProjectAndMarket, type MatchableProject, type RowMatch } from "@/s
 import { LumiExtractError, lumiReaderAvailable } from "@/server/status-report/lumi-extract";
 import { readQaReport, type QaParsedProject } from "@/server/qa-report/parse";
 import { readQaWithLumi } from "@/server/qa-report/lumi";
+import { reconcileQaConflicts } from "@/server/qa-conflicts";
 
 /**
  * QA plan B2 — the monthly QA report: the Head of QA uploads it, QUBIT reads it (the rules know
  * the QA team's one-page-per-project PDF; Lumi reads anything else), matches each page to a
  * project, QA reviews and confirms. Confirming writes QA's view of each project for the month
- * (qa_project_report) — it never changes a project, a gate or a PM's check-in. qa_report:write.
+ * (qa_project_report) and works out where it differs from what the PMs reported (qa_conflict,
+ * src/server/qa-conflicts.ts) — it never changes a project, a gate or a PM's check-in.
+ * qa_report:write.
  */
 
 export class QaReportError extends Error {
@@ -145,6 +148,8 @@ export const QaConfirmInput = z.object({ qaReportId: z.string().uuid(), projects
 export interface QaConfirmResult {
   month: string;
   saved: { projectId: string; code: string; replaced: boolean }[];
+  /** Differences with the PMs' reports this confirm opened, and ones that no longer hold. */
+  conflicts: { opened: number; closed: number };
 }
 
 /**
@@ -162,6 +167,7 @@ export async function confirmQaReport(ctx: TenantContext, raw: z.input<typeof Qa
     const known = await tx.project.findMany({ where: { id: { in: input.projects.map((p) => p.projectId) } }, select: { id: true, code: true } });
     const codeOf = new Map(known.map((p) => [p.id, p.code]));
     const saved: QaConfirmResult["saved"] = [];
+    const conflicts = { opened: 0, closed: 0 };
     for (const p of input.projects) {
       const code = codeOf.get(p.projectId);
       if (!code) throw new QaReportError("A placed project no longer exists.", "VALIDATION");
@@ -176,10 +182,13 @@ export async function confirmQaReport(ctx: TenantContext, raw: z.input<typeof Qa
       });
       await audit(tx, ctx, { action: before ? "update" : "create", entityType: "qa_project_report", entityId: row.id, before: before ? { qaRag: before.qaRag, qaReportId: before.qaReportId } : undefined, after: { projectId, month: report.month, qaRag: rag } });
       saved.push({ projectId, code, replaced: Boolean(before) });
+      const c = await reconcileQaConflicts(tx, ctx, row.id);
+      conflicts.opened += c.opened;
+      conflicts.closed += c.closed;
     }
     await tx.qaReport.update({ where: { id: report.id }, data: { status: "confirmed", confirmedAt: now, confirmedById: ctx.userId } });
-    await emitDomainEvent(tx, ctx, { type: "qa_report.confirmed", entityType: "qa_report", entityId: report.id, payload: { month: report.month, projects: saved.length } });
-    return { month: report.month, saved };
+    await emitDomainEvent(tx, ctx, { type: "qa_report.confirmed", entityType: "qa_report", entityId: report.id, payload: { month: report.month, projects: saved.length, conflicts: conflicts.opened } });
+    return { month: report.month, saved, conflicts };
   });
 }
 

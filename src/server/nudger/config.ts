@@ -22,6 +22,10 @@ export const NUDGE_THRESHOLDS = {
   bugUnassignedHours: 24,
   /** Milestone due within this window with open linked tasks → nudge the PM. */
   milestoneDueDays: 7,
+  /** QA plan B3: a QA/PM conflict unanswered this many BUSINESS days → remind the PM. */
+  qaConflictRemindBusinessDays: 3,
+  /** …and this many → escalate to the PM, Head of Projects and Head of QA (level 2). */
+  qaConflictHeadBusinessDays: 7,
   /** Default snooze length when the user doesn't choose one. */
   defaultSnoozeDays: 7,
 } as const;
