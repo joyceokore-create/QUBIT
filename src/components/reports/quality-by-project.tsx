@@ -10,6 +10,7 @@ import { ListEmpty, TableCard, TableFooter } from "@/components/list/table-foote
 import { useListUrl } from "@/components/list/use-list-url";
 import { paginate } from "@/lib/list-state";
 import { coverageLabel, filterQualityRows, type QualityRow } from "@/lib/quality-report";
+import { RowOpenCell, RowOpenHead } from "@/components/list/row-open";
 
 /**
  * UX9 (D13) — Reports › Quality › "Quality by project", on the shared list kit: search,
@@ -103,6 +104,7 @@ export function QualityByProject({ rows: all }: { rows: QualityRow[] }) {
                 </th>
                 <th scope="col" className="!text-right">Overdue Test Tasks</th>
                 <th scope="col" className="!text-right">Unassigned Test Tasks</th>
+                <RowOpenHead />
               </tr>
             </thead>
             <tbody>
@@ -159,6 +161,7 @@ export function QualityByProject({ rows: all }: { rows: QualityRow[] }) {
                   <td className="px-4 py-2.5 text-right">
                     <Count n={r.unassignedTests} />
                   </td>
+                  <RowOpenCell />
                 </tr>
               ))}
             </tbody>

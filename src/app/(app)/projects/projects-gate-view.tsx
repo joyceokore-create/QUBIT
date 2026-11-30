@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Plus } from "lucide-react";
+import { RowOpenCell, RowOpenHead } from "@/components/list/row-open";
 import { usePanel } from "@/components/panels/panel-context";
 import { Button } from "@/components/ui/button";
 import { Chip, HealthPill } from "@/components/ui/status-pill";
@@ -173,6 +174,7 @@ export function ProjectsGateView({ rows: all, canCreate }: { rows: GateViewRow[]
                 ))}
                 <th scope="col" className="w-[130px]">Progress</th>
                 <th scope="col">Status</th>
+                <RowOpenHead />
               </tr>
             </thead>
             <tbody>
@@ -234,6 +236,7 @@ export function ProjectsGateView({ rows: all, canCreate }: { rows: GateViewRow[]
                     <td title={r.health === "None" ? "No confirmed weekly report yet" : "This week's confirmed status"}>
                       {r.health === "None" ? <Chip>No report</Chip> : <HealthPill value={r.health} />}
                     </td>
+                    <RowOpenCell />
                   </tr>
                 );
               })}

@@ -2,7 +2,8 @@
 
 import { useMemo } from "react";
 import Link from "next/link";
-import { ChevronRight, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
+import { RowOpenCell, RowOpenHead } from "@/components/list/row-open";
 import { usePanel } from "@/components/panels/panel-context";
 import { ExportButton } from "@/components/export-button";
 import { Button } from "@/components/ui/button";
@@ -200,7 +201,7 @@ function ProjectsListView({ projects, canCreate }: { projects: ProjectRow[]; can
                 <th scope="col">Status</th>
                 <th scope="col">Check-In</th>
                 <th scope="col" className="text-right">Team</th>
-                <th scope="col" className="w-8"><span className="sr-only">Open</span></th>
+                <RowOpenHead />
               </tr>
             </thead>
             <tbody>
@@ -254,9 +255,7 @@ function ProjectsListView({ projects, canCreate }: { projects: ProjectRow[]; can
                       )}
                     </td>
                     <td className="text-right tabular-nums text-[var(--ds-ink2)]">{p.memberCount}</td>
-                    <td>
-                      <ChevronRight className="size-4 text-[var(--ds-ink3)]" aria-hidden />
-                    </td>
+                    <RowOpenCell />
                   </tr>
                 );
               })}

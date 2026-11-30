@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
+import { RowOpenCell, RowOpenHead } from "@/components/list/row-open";
 import { usePanel } from "@/components/panels/panel-context";
 import { Chip, HealthPill, StagePill } from "@/components/ui/status-pill";
 import { TextButton } from "@/components/ui/text-link";
@@ -214,6 +215,7 @@ export function PortfoliosClient({
                 <th scope="col">Health</th>
                 <th scope="col">Next Step</th>
                 <th scope="col">In Stage</th>
+                <RowOpenHead />
               </tr>
             </thead>
             <tbody>
@@ -257,6 +259,7 @@ export function PortfoliosClient({
                         {stuck && <Chip tone="warn">Stuck</Chip>}
                       </span>
                     </td>
+                    <RowOpenCell />
                   </tr>
                 );
               })}
