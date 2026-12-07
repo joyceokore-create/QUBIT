@@ -47,20 +47,33 @@ export const TABS: Record<ReportsView, { key: string; label: string }[]> = {
 /** UX9 (UX plan D13) — Reports › Quality: Head of QA's extra tab in the Executive view. */
 export const QUALITY_TAB = { key: "quality", label: "Quality" } as const;
 
+/** QA plan C — Reports › KPIs: Heads and Executives only (kpi:read), in the Head and Executive views. */
+export const KPIS_TAB = { key: "kpis", label: "KPIs" } as const;
+
+export interface TabOpts {
+  quality?: boolean;
+  kpis?: boolean;
+}
+
 /**
  * The tabs a view offers. Every view is TABS[view], except that a Head of QA reading the
- * Executive view also gets Quality (This week · Past weeks · Quality · Custom reports).
+ * Executive view also gets Quality (This week · Past weeks · Quality · Custom reports), and
+ * the Head and Executive views get KPIs before Custom reports for those with kpi:read.
  */
-export function tabsFor(view: ReportsView, opts: { quality: boolean } = { quality: false }): { key: string; label: string }[] {
-  if (view !== "exec" || !opts.quality) return TABS[view];
-  const [week, past, ...rest] = TABS.exec;
-  return [week!, past!, { ...QUALITY_TAB }, ...rest];
+export function tabsFor(view: ReportsView, opts: TabOpts = {}): { key: string; label: string }[] {
+  let tabs = TABS[view];
+  if (view === "exec" && opts.quality) {
+    const [week, past, ...rest] = tabs;
+    tabs = [week!, past!, { ...QUALITY_TAB }, ...rest];
+  }
+  if (view !== "pm" && opts.kpis) tabs = [...tabs.slice(0, -1), { ...KPIS_TAB }, tabs[tabs.length - 1]!];
+  return tabs;
 }
 
 /** Old six-tab keys keep landing: custom stays custom, the old Roll-ups tab becomes the
- * view's archive, everything else (mine/team/checkins/focus) is This week now. "quality" is
- * accepted only where the tab is offered; anyone else asking for it gets This week. */
-export function resolveTab(view: ReportsView, requested?: string | null, opts: { quality: boolean } = { quality: false }): string {
+ * view's archive, everything else (mine/team/checkins/focus) is This week now. "quality" and
+ * "kpis" are accepted only where the tab is offered; anyone else asking for them gets This week. */
+export function resolveTab(view: ReportsView, requested?: string | null, opts: TabOpts = {}): string {
   if (requested && tabsFor(view, opts).some((t) => t.key === requested)) return requested;
   if (requested === "custom") return "custom";
   if (requested === "rollups") return view === "head" ? "rollups" : view === "exec" ? "past" : "week";
@@ -84,6 +97,14 @@ export function canReadQualityReport(ctx: TenantContext): boolean {
 export function showsQualityTab(ctx: TenantContext, layout: { uiMode: string; viewRole: string }): boolean {
   if (!canReadQualityReport(ctx)) return false;
   return layout.uiMode !== "new" || layout.viewRole === "HeadOfQA";
+}
+
+/**
+ * Whether /reports offers the KPIs tab: kpi:read (Heads, Head of QA, Executives — never PMs),
+ * decided on REAL permissions, and only in the Head or Executive view.
+ */
+export function showsKpisTab(ctx: TenantContext, view: ReportsView): boolean {
+  return view !== "pm" && can(ctx, "kpi:read");
 }
 
 /** `/reports?…` with only the non-default params, so `/reports` stays the canonical URL. */

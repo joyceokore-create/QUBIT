@@ -7,7 +7,7 @@ import { auth } from "@/lib/auth";
 import { can } from "@/lib/rbac";
 import { isoWeekId, isValidIsoWeek } from "@/lib/iso-week";
 import { MY_DATASET_KEYS } from "@/lib/report-catalogue";
-import { canPreview, CUSTOM_ONLY_TABS, customReportsOnly, ownView, reportsHref, resolveReportsView, resolveTab, showsQualityTab, tabsFor, VIEW_LABEL, type ReportsView } from "@/lib/reports-view";
+import { canPreview, CUSTOM_ONLY_TABS, customReportsOnly, ownView, reportsHref, resolveReportsView, resolveTab, showsKpisTab, showsQualityTab, tabsFor, VIEW_LABEL, type ReportsView } from "@/lib/reports-view";
 import { getReportsWeek } from "@/server/reports-week";
 import { getTenantTimeZone, getViewState } from "@/server/preferences";
 import { isPreviewing, VIEW_ROLE_REPORTS } from "@/lib/view-roles";
@@ -28,6 +28,7 @@ import { HeaderSlot } from "@/components/list/header-slot";
 import { PM_WEEK_HEADER_SLOT } from "@/lib/header-slots";
 import { CustomReportBuilder } from "@/components/reports/custom-report-builder";
 import { QualityReport } from "@/components/reports/quality-report";
+import { KpiScorecard } from "@/components/reports/kpi-scorecard";
 import { listRecipients } from "@/server/rollup-recipients";
 import { pdfAvailable } from "@/server/pdf/render";
 
@@ -57,6 +58,7 @@ const SUBTITLE: Record<ReportsView, (n: number) => string> = {
 };
 
 const QUALITY_SUBTITLE = "Quality across delivery.";
+const KPIS_SUBTITLE = "Monthly KPIs from what people submitted. Heads and Executives only.";
 
 export default async function ReportsPage({ searchParams }: { searchParams: Promise<{ week?: string; as?: string; tab?: string; upload?: string }> }) {
   const session = await auth();
@@ -98,7 +100,8 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   // Previewing = read-only: a role the person doesn't hold (Super Admin's preview, a Head's ?as=).
   const previewing = newUi && !asDeepLink ? isPreviewing(ctx.roles, viewState.viewRole) : view !== ownView(ctx.roles);
   // UX9: Head of QA's Quality tab (real roles + reports:read; the layout only decides when).
-  const tabOpts = { quality: showsQualityTab(ctx, viewState) };
+  // QA plan C: the KPIs tab — kpi:read (real permissions), Head and Executive views only.
+  const tabOpts = { quality: showsQualityTab(ctx, viewState), kpis: showsKpisTab(ctx, view) };
   const tab = resolveTab(view, sp.tab, tabOpts);
   const defaults = { week: currentWeek, view: newUi && !asDeepLink ? view : ownView(ctx.roles) };
   const href = (p: { week?: string | null; as?: string | null; tab?: string | null }) =>
@@ -107,6 +110,31 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
 
   // UX fidelity Tier 3: Custom Reports draws its own header (Export CSV / Export PDF) and
   // the three-card builder; no week switcher (the data isn't weekly).
+  // QA plan C: KPIs are monthly, so no week switcher; the scorecard loads its own month.
+  if (tab === "kpis") {
+    const [canPdf, timeZone] = await Promise.all([pdfAvailable(), getTenantTimeZone(ctx)]);
+    return (
+      <main className="mx-auto flex w-full max-w-[1360px] flex-col gap-5 p-[22px_24px_90px]">
+        <PageHeader
+          title="Reports"
+          description={
+            <>
+              {KPIS_SUBTITLE}
+              {previewing && <span> · Previewing as {VIEW_LABEL[view]}</span>}
+            </>
+          }
+          actions={!newUi && canPreview(ctx.roles) ? <PreviewSwitch view={view} hrefFor={(v) => href({ as: v, tab: v === "pm" ? "week" : "kpis" })} /> : undefined}
+        />
+        <div className="[animation:rise_.5s_cubic-bezier(.22,1,.36,1)_.06s_both]">
+          <ReportTabs tabs={tabsFor(view, tabOpts)} active={tab} hrefFor={(k) => href({ tab: k })} />
+        </div>
+        <div className="[animation:rise_.5s_cubic-bezier(.22,1,.36,1)_.1s_both]">
+          <KpiScorecard pdfAvailable={canPdf} timeZone={timeZone} />
+        </div>
+      </main>
+    );
+  }
+
   if (tab === "custom") {
     const [canPdf, timeZone] = await Promise.all([pdfAvailable(), getTenantTimeZone(ctx)]);
     return (

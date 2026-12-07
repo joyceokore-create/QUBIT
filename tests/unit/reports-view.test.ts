@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canPreview, canReadQualityReport, CUSTOM_ONLY_TABS, customReportsOnly, ownView, reportsHref, resolveReportsView, resolveTab, showsQualityTab, TABS, tabsFor } from "@/lib/reports-view";
+import { canPreview, canReadQualityReport, CUSTOM_ONLY_TABS, customReportsOnly, ownView, reportsHref, resolveReportsView, resolveTab, showsKpisTab, showsQualityTab, TABS, tabsFor } from "@/lib/reports-view";
 
 describe("reports view resolution", () => {
   it("maps roles to views — Head beats Executive, QA head reads as an executive, others are PMs", () => {
@@ -101,5 +101,30 @@ describe("UX9 — Reports › Quality (Head of QA)", () => {
     expect(showsQualityTab(ctx(["Executive"]), classic)).toBe(false);
     expect(showsQualityTab(ctx(["Executive"]), { uiMode: "new", viewRole: "Executive" })).toBe(false);
     expect(showsQualityTab(ctx(["PlatformSuperAdmin"]), { uiMode: "new", viewRole: "HeadOfQA" })).toBe(false);
+  });
+});
+
+describe("QA plan C — Reports › KPIs (Heads and Executives)", () => {
+  const ctx = (roles: string[], permissions?: string[]) => ({ tenantId: "t", userId: "u", roles, permissions });
+
+  it("adds KPIs before Custom reports in the Head and Executive views, never the PM view", () => {
+    expect(tabsFor("head", { kpis: true }).map((t) => t.key)).toEqual(["week", "rollups", "kpis", "custom"]);
+    expect(tabsFor("exec", { kpis: true }).map((t) => t.key)).toEqual(["week", "past", "kpis", "custom"]);
+    expect(tabsFor("exec", { quality: true, kpis: true }).map((t) => t.key)).toEqual(["week", "past", "quality", "kpis", "custom"]);
+    expect(tabsFor("pm", { kpis: true })).toEqual(TABS.pm);
+    expect(tabsFor("head", { kpis: false })).toEqual(TABS.head);
+  });
+
+  it("resolveTab accepts ?tab=kpis only where the tab is offered", () => {
+    expect(resolveTab("head", "kpis", { kpis: true })).toBe("kpis");
+    expect(resolveTab("exec", "kpis", { kpis: false })).toBe("week");
+    expect(resolveTab("pm", "kpis", { kpis: true })).toBe("week");
+  });
+
+  it("offers the tab to kpi:read holders in the Head or Executive view only", () => {
+    for (const r of ["HeadOfProjects", "HeadOfQA", "Executive", "PlatformSuperAdmin"]) expect(showsKpisTab(ctx([r]), "exec")).toBe(true);
+    for (const r of ["ProjectManager", "Member"]) expect(showsKpisTab(ctx([r]), "exec")).toBe(false);
+    // A Head reading the PM view doesn't get it there.
+    expect(showsKpisTab(ctx(["HeadOfProjects"]), "pm")).toBe(false);
   });
 });

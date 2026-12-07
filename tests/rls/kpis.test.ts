@@ -9,6 +9,9 @@ import { prisma } from "@/lib/db";
 import { withTenant, type TenantContext } from "@/lib/tenant";
 import { computeKpiRows, getKpiScorecard, KpiError, monthsToCompute, recomputeKpis, scorecardCsv, setKpiTarget, storeKpis } from "@/server/kpis";
 import { createUsers, cleanupFixtureUsers } from "./_users";
+import { GET as kpisGet } from "@/app/api/kpis/route";
+import { POST as recomputePost } from "@/app/api/kpis/recompute/route";
+import { POST as targetsPost } from "@/app/api/kpis/targets/route";
 
 const MONTH = "2025-03";
 const NOW = new Date("2025-04-10T10:00:00Z");
@@ -133,5 +136,11 @@ describe("KPIs", () => {
     const other = { tenantId: dbId, userId: "seed", roles: ["HeadOfProjects"] };
     const card = await getKpiScorecard(other, MONTH, NOW);
     expect(card.areas.flatMap((a) => a.rows).some((r) => r.scopeId === alpha || r.scopeId === pm.userId)).toBe(false);
+  });
+
+  it("the routes refuse without a session", async () => {
+    expect((await kpisGet(new Request("http://x/api/kpis?format=csv"))).status).toBe(401);
+    expect((await recomputePost()).status).toBe(401);
+    expect((await targetsPost(new Request("http://x/api/kpis/targets", { method: "POST", body: "{}" }))).status).toBe(401);
   });
 });

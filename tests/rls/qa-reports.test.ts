@@ -11,6 +11,7 @@ import { confirmQaReport, getQaMonth, previewQaReport, QaReportError, shortNameM
 import { purgeStaleQaReports } from "@/server/jobs/status-upload-retention";
 import { createUsers, cleanupFixtureUsers } from "./_users";
 
+// A past month no real upload uses, so a QA report confirmed on a dev database can't shadow the fixture.
 const NOW = new Date("2026-11-27T10:00:00Z");
 
 /** A minimal Word file (prose only) — not the QA layout. */
@@ -103,7 +104,7 @@ describe("monthly QA report — preview and confirm", () => {
   };
 
   it("only qa_report:write previews or confirms", async () => {
-    await expect(previewQaReport(pm, docx("x"), "qa.docx", { month: "2026-11" }, NOW)).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(previewQaReport(pm, docx("x"), "qa.docx", { month: "2025-06" }, NOW)).rejects.toMatchObject({ code: "FORBIDDEN" });
     await expect(confirmQaReport(pm, { qaReportId: "00000000-0000-4000-8000-000000000000", projects: [view(alpha, "Red")] }, NOW)).rejects.toBeInstanceOf(QaReportError);
   });
 
@@ -113,24 +114,24 @@ describe("monthly QA report — preview and confirm", () => {
 
   it("a file in another layout, with Lumi off, previews empty with the reason — and is kept once", async () => {
     disconnectLumi();
-    const p = await previewQaReport(qa, docx("Some notes"), "notes.docx", { month: "2026-11" }, NOW);
-    expect(p).toMatchObject({ month: "2026-11", extractor: "rules", projects: [] });
+    const p = await previewQaReport(qa, docx("Some notes"), "notes.docx", { month: "2025-06" }, NOW);
+    expect(p).toMatchObject({ month: "2025-06", extractor: "rules", projects: [] });
     expect(p.options.some((o) => o.id === alpha)).toBe(true);
     expect(p.options.some((o) => o.id === foreign)).toBe(false);
-    const again = await previewQaReport(qa, docx("Some notes"), "notes.docx", { month: "2026-11" }, NOW);
+    const again = await previewQaReport(qa, docx("Some notes"), "notes.docx", { month: "2025-06" }, NOW);
     expect(again.qaReportId).toBe(p.qaReportId);
   });
 
   it("confirm writes QA's view, replaces it on re-confirm, and never changes the project", async () => {
     disconnectLumi();
-    const p = await previewQaReport(qa, docx("v1"), "qa-v1.docx", { month: "2026-11" }, NOW);
+    const p = await previewQaReport(qa, docx("v1"), "qa-v1.docx", { month: "2025-06" }, NOW);
     const first = await confirmQaReport(qa, { qaReportId: p.qaReportId, projects: [view(alpha, "Amber")] }, NOW);
-    expect(first).toMatchObject({ month: "2026-11", saved: [{ projectId: alpha, code: "QAR-A", replaced: false }] });
-    const p2 = await previewQaReport(qa, docx("v2"), "qa-v2.docx", { month: "2026-11" }, NOW);
+    expect(first).toMatchObject({ month: "2025-06", saved: [{ projectId: alpha, code: "QAR-A", replaced: false }] });
+    const p2 = await previewQaReport(qa, docx("v2"), "qa-v2.docx", { month: "2025-06" }, NOW);
     const second = await confirmQaReport(qa, { qaReportId: p2.qaReportId, projects: [view(alpha, "Red")] }, NOW);
     expect(second.saved[0]!.replaced).toBe(true);
 
-    const month = await getQaMonth(pm, "2026-11", NOW);
+    const month = await getQaMonth(pm, "2025-06", NOW);
     const row = month.rows.find((r) => r.projectId === alpha)!;
     expect(row).toMatchObject({ code: "QAR-A", qaRag: "Red", focusNext: "Close the critical defects.", risks: ["UAT slipping"] });
     expect(row.issues.severities).toEqual({ critical: 2, major: 4 });
@@ -143,16 +144,16 @@ describe("monthly QA report — preview and confirm", () => {
 
   it("someone else's upload can't be confirmed; another tenant's project can't be placed or seen", async () => {
     disconnectLumi();
-    const p = await previewQaReport(qa, docx("v3"), "qa-v3.docx", { month: "2026-11" }, NOW);
+    const p = await previewQaReport(qa, docx("v3"), "qa-v3.docx", { month: "2025-06" }, NOW);
     await expect(confirmQaReport(qa2, { qaReportId: p.qaReportId, projects: [view(alpha, "Green")] }, NOW)).rejects.toMatchObject({ code: "NOT_FOUND" });
     await expect(confirmQaReport(qa, { qaReportId: p.qaReportId, projects: [view(foreign, "Green")] }, NOW)).rejects.toMatchObject({ code: "VALIDATION" });
-    const other = await getQaMonth({ tenantId: dbId, userId: "seed", roles: ["HeadOfQA"] }, "2026-11", NOW);
+    const other = await getQaMonth({ tenantId: dbId, userId: "seed", roles: ["HeadOfQA"] }, "2025-06", NOW);
     expect(other.rows.some((r) => r.projectId === alpha)).toBe(false);
   });
 
   it("an unconfirmed upload is purged after 7 days; a confirmed one stays", async () => {
     disconnectLumi();
-    const stale = await previewQaReport(qa, docx("stale"), "stale.docx", { month: "2026-11" }, NOW);
+    const stale = await previewQaReport(qa, docx("stale"), "stale.docx", { month: "2025-06" }, NOW);
     await withTenant(qa, (tx) => tx.qaReport.update({ where: { id: stale.qaReportId }, data: { createdAt: new Date(NOW.getTime() - 8 * 86_400_000) } }));
     const purged = await withTenant(qa, (tx) => purgeStaleQaReports(tx, 7, NOW));
     expect(purged).toBeGreaterThanOrEqual(1);
