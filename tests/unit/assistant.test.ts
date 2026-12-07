@@ -86,11 +86,30 @@ describe("Lumi configuration files", () => {
     expect(cfg.roles.member).not.toContain("save_check_in_draft");
     expect(cfg.roles.pm).toContain("save_check_in_draft");
     expect(cfg.roles.head).toEqual(cfg.tools.map((x) => x.name));
-    expect(cfg.pii_fields).toEqual(expect.arrayContaining(["personName", "pmName"]));
+    expect(cfg.pii_fields).toEqual(expect.arrayContaining(["personName", "pmName", "postedBy"]));
     expect(cfg.pii_fields).not.toContain("name");
     expect(cfg.retention).toEqual({ conversations_days: 30, files_days: 7 });
     expect(cfg.auth).toEqual({ mode: "pass_through" });
     for (const tool of cfg.tools.filter((x) => x.writes)) expect(tool).toMatchObject({ dry_run: { query: "dryRun" } });
+  });
+
+  it("lists every tool's fields from its response, and every pii field is one a tool returns", () => {
+    const cfg = buildLumiConfig() as { tools: { name: string; fields: string[] }[]; pii_fields: string[] };
+    for (const tool of cfg.tools) expect(tool.fields.length, tool.name).toBeGreaterThan(0);
+    const returned = new Set(cfg.tools.flatMap((t) => t.fields));
+    for (const f of cfg.pii_fields) expect(returned.has(f), f).toBe(true);
+    // A write's fields keep its dry-run answer, which is what the person approves.
+    expect(cfg.tools.find((t) => t.name === "raise_risk")!.fields).toEqual(expect.arrayContaining(["dryRun", "wouldCreate", "id"]));
+    const spec = buildOpenApi() as { paths: Record<string, Record<string, { responses: { "200": { content: { "application/json": { schema: { properties?: object } } } } } }>> };
+    for (const op of Object.values(spec.paths).flatMap((p) => Object.values(p))) expect(op.responses["200"].content["application/json"].schema.properties).toBeTruthy();
+  });
+
+  it("writes plain words and short lists the way Lumi's examples do", () => {
+    const yaml = toYaml(buildLumiConfig());
+    expect(yaml).toContain("dry_run: { query: dryRun }");
+    expect(yaml).toContain("pii_fields: [personName, pmName, postedBy]");
+    expect(yaml).toContain("- endpoint: GET /projects/{id}\n");
+    expect(toYaml({ a: ["yes", "x y", "b"], b: "2026-W48", c: "true" })).toBe('a:\n  - "yes"\n  - "x y"\n  - b\nb: "2026-W48"\nc: "true"');
   });
 
   it("writes YAML that parses back to the same document", async () => {

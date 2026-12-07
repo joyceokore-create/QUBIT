@@ -40,7 +40,7 @@ export function buildOpenApi(): Record<string, unknown> {
       summary: op.summary,
       ...(params.length ? { parameters: params } : {}),
       ...(op.body ? { requestBody: { required: true, content: { "application/json": { schema: op.body } } } } : {}),
-      responses: { "200": { description: "OK", content: { "application/json": { schema: { type: "object" } } } }, "401": { description: "No or expired delegation token" }, "403": { description: "Not allowed for this person" } },
+      responses: { "200": { description: "OK", content: { "application/json": { schema: op.response } } }, "401": { description: "No or expired delegation token" }, "403": { description: "Not allowed for this person" } },
       security: [{ delegation: [] }],
     };
   }
@@ -82,6 +82,29 @@ export function buildOverview(): string {
   ].join("\n");
 }
 
+/**
+ * Every property name in a response schema, depth first (objects and array items), so Lumi
+ * keeps the whole answer: the container (`items`) and the fields inside it.
+ */
+export function responseFields(schema: unknown): string[] {
+  const out: string[] = [];
+  const walk = (node: unknown) => {
+    if (!node || typeof node !== "object") return;
+    const n = node as { properties?: Record<string, unknown>; items?: unknown };
+    if (n.items) walk(n.items);
+    for (const [key, child] of Object.entries(n.properties ?? {})) {
+      if (!out.includes(key)) out.push(key);
+      walk(child);
+    }
+  };
+  walk(schema);
+  return out;
+}
+
+/** The fields that hold people's names. Each must be a field some tool returns, or Lumi's
+ * pii_fields check fails. */
+export const PII_FIELDS = ["personName", "pmName", "postedBy"];
+
 /** The lumi.yaml document, as data (rendered by toYaml). */
 export function buildLumiConfig(): Record<string, unknown> {
   const roles = Object.fromEntries((Object.keys(LUMI_ROLES) as LumiRole[]).map((r) => [r, ASSISTANT_OPERATIONS.filter((op) => op.roles.includes(r)).map(toolName)]));
@@ -97,10 +120,11 @@ export function buildLumiConfig(): Record<string, unknown> {
       name: toolName(op),
       description: op.summary,
       ...(op.writes ? { writes: true, dry_run: { query: "dryRun" } } : {}),
+      fields: responseFields(op.response),
     })),
     roles,
     auth: { mode: "pass_through" },
-    pii_fields: ["personName", "pmName", "postedBy", "ownerName", "email"],
+    pii_fields: PII_FIELDS,
     retention: { conversations_days: intEnv("LUMI_RETENTION_CONVERSATIONS_DAYS", 30), files_days: intEnv("LUMI_RETENTION_FILES_DAYS", 7) },
     tests: [
       { request: "Which of my projects are red this week?", expect_tools: ["list_projects"] },
@@ -110,12 +134,28 @@ export function buildLumiConfig(): Record<string, unknown> {
   };
 }
 
-/** A small YAML writer for plain data: maps, lists, strings (always double-quoted, which is
- * JSON string syntax and valid YAML), numbers and booleans. Enough for lumi.yaml. */
+/** A small YAML writer for plain data: maps, lists, strings, numbers and booleans. Written
+ * the way Lumi's examples are: a string is plain when it is a simple word or path, else
+ * double-quoted (JSON string syntax, valid YAML); a list of plain words and a map of one
+ * plain value go on one line (`[a, b]`, `{ query: dryRun }`). Enough for lumi.yaml. */
+const PLAIN = /^[A-Za-z_/][A-Za-z0-9_/{}.-]*( \/[A-Za-z0-9_/{}.-]*)?$/;
+const RESERVED = /^(true|false|null|yes|no|on|off|y|n|~)$/i;
+const isPlainWord = (v: unknown): v is string => typeof v === "string" && PLAIN.test(v) && !RESERVED.test(v);
+/** Inside [ ] or { } a plain word can't hold a space or a flow indicator. */
+const isFlowWord = (v: unknown): v is string => isPlainWord(v) && !/[ {}[\],]/.test(v);
+
 export function toYaml(value: unknown, indent = 0): string {
   const pad = "  ".repeat(indent);
-  const scalar = (v: unknown) => (typeof v === "string" ? JSON.stringify(v) : v === null || v === undefined ? "null" : String(v));
+  const scalar = (v: unknown) => (isPlainWord(v) ? v : typeof v === "string" ? JSON.stringify(v) : v === null || v === undefined ? "null" : String(v));
   const isPlain = (v: unknown) => v === null || typeof v !== "object";
+  const flow = (v: unknown): string | null => {
+    if (Array.isArray(v) && v.length > 0 && v.every(isFlowWord)) return `[${v.join(", ")}]`;
+    if (v && typeof v === "object" && !Array.isArray(v)) {
+      const entries = Object.entries(v as Record<string, unknown>);
+      if (entries.length === 1 && /^[A-Za-z_][A-Za-z0-9_]*$/.test(entries[0]![0]) && isFlowWord(entries[0]![1])) return `{ ${entries[0]![0]}: ${entries[0]![1]} }`;
+    }
+    return null;
+  };
   if (Array.isArray(value)) {
     if (value.length === 0) return "[]";
     return value
@@ -135,6 +175,8 @@ export function toYaml(value: unknown, indent = 0): string {
         if (isPlain(v)) return `${pad}${key}: ${scalar(v)}`;
         if (Array.isArray(v) && v.length === 0) return `${pad}${key}: []`;
         if (!Array.isArray(v) && Object.keys(v as object).length === 0) return `${pad}${key}: {}`;
+        const short = flow(v);
+        if (short) return `${pad}${key}: ${short}`;
         return `${pad}${key}:\n${toYaml(v, indent + 1)}`;
       })
       .join("\n");
