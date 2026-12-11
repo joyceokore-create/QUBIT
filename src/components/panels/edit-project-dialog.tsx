@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Pencil } from "lucide-react";
+import { SECONDARY } from "@/lib/surface";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Field } from "@/components/ui/drawer";
@@ -117,8 +118,9 @@ export function EditProjectDialog({ project, onUpdated }: EditProjectDialogProps
 
   return (
     <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) { setError(null); fe.reset(); } }}>
-      <DialogTrigger render={<Button variant="ghost" size="icon-sm" aria-label="Edit project" />}>
-        <Pencil className="h-3.5 w-3.5" />
+      {/* Designer, 30 Nov 2026: a labelled secondary button, like Request to Join. */}
+      <DialogTrigger render={<button type="button" className={SECONDARY} />}>
+        <Pencil className="size-3.5" aria-hidden /> Edit Project
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
@@ -128,42 +130,42 @@ export function EditProjectDialog({ project, onUpdated }: EditProjectDialogProps
         <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
           {error && <Banner tone="bad">{error}</Banner>}
           <Field label="Name" htmlFor={fe.idOf("name")} error={fe.errors.name}>
-            <Input {...fe.bind("name")} required value={name} onChange={(e) => setName(e.target.value)} />
+            <Input placeholder="e.g. Loan Origination Portal" {...fe.bind("name")} required value={name} onChange={(e) => setName(e.target.value)} />
           </Field>
 
           <div className="flex flex-col gap-1.5">
             <label htmlFor="edit-project-desc" className="text-sm font-medium text-ink-2">
               Description
             </label>
-            <Input id="edit-project-desc" value={description} onChange={(e) => setDescription(e.target.value)} />
+            <Input placeholder="What this project will deliver" id="edit-project-desc" value={description} onChange={(e) => setDescription(e.target.value)} />
           </div>
 
           <div className="flex gap-3">
             <div className="flex flex-1 flex-col gap-1.5">
               <label htmlFor="edit-project-client" className="text-sm font-medium text-ink-2">Client</label>
-              <Input id="edit-project-client" value={client} onChange={(e) => setClient(e.target.value)} />
+              <Input placeholder="e.g. Retail Banking" id="edit-project-client" value={client} onChange={(e) => setClient(e.target.value)} />
             </div>
             <div className="flex flex-1 flex-col gap-1.5">
               <label htmlFor="edit-project-owner" className="text-sm font-medium text-ink-2">Business Owner</label>
-              <Input id="edit-project-owner" value={businessOwner} onChange={(e) => setBusinessOwner(e.target.value)} />
+              <Input placeholder="Who owns the outcome" id="edit-project-owner" value={businessOwner} onChange={(e) => setBusinessOwner(e.target.value)} />
             </div>
           </div>
 
           <div className="flex gap-3">
             <div className="flex flex-1 flex-col gap-1.5">
               <label htmlFor="edit-project-obj" className="text-sm font-medium text-ink-2">Objective</label>
-              <Input id="edit-project-obj" value={objective} onChange={(e) => setObjective(e.target.value)} />
+              <Input placeholder="The outcome this project is for" id="edit-project-obj" value={objective} onChange={(e) => setObjective(e.target.value)} />
             </div>
             <div className="flex flex-1 flex-col gap-1.5">
               <label htmlFor="edit-project-mission" className="text-sm font-medium text-ink-2">Mission Statement</label>
-              <Input id="edit-project-mission" value={mission} onChange={(e) => setMission(e.target.value)} />
+              <Input placeholder="One sentence on why it matters" id="edit-project-mission" value={mission} onChange={(e) => setMission(e.target.value)} />
             </div>
           </div>
 
           <div className="flex gap-3">
             <div className="flex flex-1 flex-col gap-1.5">
               <span className="text-sm font-medium text-ink-2">Status</span>
-              <Select value={status} onValueChange={(v) => setStatus(v ?? status)}>
+              <Select value={status} onValueChange={(v) => setStatus(v ?? status)} items={STATUSES.map((s) => ({ value: s, label: s }))}>
                 <SelectTrigger className="w-full">
                   <SelectValue />
                 </SelectTrigger>
@@ -179,7 +181,7 @@ export function EditProjectDialog({ project, onUpdated }: EditProjectDialogProps
             </div>
             <div className="flex flex-1 flex-col gap-1.5">
               <span className="text-sm font-medium text-ink-2">Priority</span>
-              <Select value={priority} onValueChange={(v) => setPriority(v ?? priority)}>
+              <Select value={priority} onValueChange={(v) => setPriority(v ?? priority)} items={PRIORITIES.map((p) => ({ value: p, label: p }))}>
                 <SelectTrigger className="w-full">
                   <SelectValue />
                 </SelectTrigger>
@@ -211,7 +213,7 @@ export function EditProjectDialog({ project, onUpdated }: EditProjectDialogProps
             <label htmlFor="edit-project-budget" className="text-sm font-medium text-ink-2">
               Budget
             </label>
-            <Input id="edit-project-budget" value={budget} onChange={(e) => setBudget(e.target.value)} />
+            <Input placeholder="e.g. 12,000,000" id="edit-project-budget" value={budget} onChange={(e) => setBudget(e.target.value)} />
           </div>
 
           <DialogFooter>

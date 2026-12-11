@@ -2,6 +2,7 @@
 
 import { ChevronDown, Settings2 } from "lucide-react";
 import { FOCUS, ragFill } from "@/lib/surface";
+import { SelectField } from "@/components/ui/select-field";
 
 /**
  * docs/38 — the workspace's market switch: the product ("All") and each market it ships
@@ -63,20 +64,13 @@ export function MarketSwitch({
         <label className={`${chip(Boolean(restSelected))} relative cursor-pointer pr-7`}>
           <span>{restSelected ? `${restSelected.flag ? `${restSelected.flag} ` : ""}${restSelected.code}` : `+${rest.length} more`}</span>
           <ChevronDown className="pointer-events-none absolute right-2 size-3.5" aria-hidden />
-          <select
+          <SelectField
             aria-label={`More ${label.toLowerCase()}s`}
             value={restSelected?.orgUnitId ?? ""}
-            onChange={(e) => onChange(e.target.value || null)}
-            className="absolute inset-0 cursor-pointer opacity-0"
-          >
-            <option value="">All</option>
-            {rest.map((i) => (
-              <option key={i.orgUnitId} value={i.orgUnitId}>
-                {i.flag ? `${i.flag} ` : ""}
-                {i.code}
-              </option>
-            ))}
-          </select>
+            onValueChange={(v) => onChange(v || null)}
+            className="absolute inset-0 h-auto w-full cursor-pointer opacity-0"
+            options={[{ value: "", label: "All" }, ...rest.map((i) => ({ value: i.orgUnitId, label: `${i.flag ? `${i.flag} ` : ""}${i.code}` }))]}
+          />
         </label>
       )}
       {onManage && (

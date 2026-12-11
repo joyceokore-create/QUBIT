@@ -82,6 +82,8 @@ async function doRender(html: string, opts: RenderPdfOptions): Promise<Buffer> {
     page.setDefaultTimeout(30_000);
     await page.route("**/*", (route) => route.abort());
     await page.setContent(html, { waitUntil: "load", timeout: 10_000 });
+    // Chromium's footerTemplate is the PDF's footer: hide the browser-print one (shell.ts .pf).
+    await page.evaluate(() => document.documentElement.classList.add("pdf"));
     await page.evaluate(() => document.fonts.ready);
     return await page.pdf({
       format: opts.format ?? "Letter",

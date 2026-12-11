@@ -100,3 +100,9 @@ export const THEAD =
 /** Body rows of a spec table: 14px cells at 13px text, dotted rules, none after the last row.
  * Hover (where a table adds it) uses --ds-surface2, lighter than the header band. */
 export const TROW = "[&>td]:border-b [&>td]:border-dotted [&>td]:border-[var(--ds-line)] [&>td]:px-3.5 [&>td]:py-3.5 [&>td]:text-[13px] [&>td]:align-middle last:[&>td]:border-b-0";
+/** Hover for a spec-table row (add to TROW where rows are clickable or scannable): the row
+ * turns --ds-surface2 with the same 10px rounded ends as the header band, and its dotted rule
+ * hides while hovered so the highlight reads as one rounded bar (designer, 30 Nov 2026).
+ * Needs the table to be `border-separate` (rounded cells don't render when collapsed). */
+export const TROW_HOVER =
+  "transition-colors hover:[&>td]:bg-[var(--ds-surface2)] hover:[&>td]:border-b-transparent hover:[&>td:first-child]:rounded-l-[10px] hover:[&>td:last-child]:rounded-r-[10px]";

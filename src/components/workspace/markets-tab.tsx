@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { readApiError } from "@/lib/form-errors";
 import { FieldError } from "@/components/ui/drawer";
+import { SelectField } from "@/components/ui/select-field";
 import { useRouter } from "next/navigation";
 import { Check, Loader2, Plus, ShieldAlert, X } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -186,27 +187,24 @@ export function MarketsTab({
                     <b className="tabular-nums text-[var(--qink)]">{r.progress}%</b>
                   </span>
                   {canManage ? (
-                    <select value={r.status} onChange={(e) => void patch(r.orgUnitId, { status: e.target.value })} aria-label={`${r.code} status`} className={INPUT}>
-                      {STATUSES.map((st) => (
-                        <option key={st} value={st}>
-                          {STATUS_LABEL[st]}
-                        </option>
-                      ))}
-                    </select>
+                    <SelectField value={r.status} onValueChange={(v) => void patch(r.orgUnitId, { status: v })} aria-label={`${r.code} status`} size="sm" className="w-auto" options={STATUSES.map((st) => ({ value: st, label: STATUS_LABEL[st] }))} />
                   ) : (
                     <span className="rounded-full border border-[var(--border)] px-2 py-0.5 text-[11px] font-semibold text-[var(--ink3)]">{STATUS_LABEL[r.status] ?? r.status}</span>
                   )}
                   {pmScope === "instance" &&
                     (canManage ? (
-                      <select value={r.leadUserId ?? ""} onChange={(e) => void patch(r.orgUnitId, { leadUserId: e.target.value || null })} aria-label={`${r.code} lead`} className={`${INPUT} max-w-[200px]`}>
-                        <option value="">No lead</option>
-                        {people.map((p) => (
-                          <option key={p.userId} value={p.userId}>
-                            {p.name}
-                          </option>
-                        ))}
-                        {r.leadUserId && !people.some((p) => p.userId === r.leadUserId) && <option value={r.leadUserId}>{r.leadName ?? "Lead"}</option>}
-                      </select>
+                      <SelectField
+                        value={r.leadUserId ?? ""}
+                        onValueChange={(v) => void patch(r.orgUnitId, { leadUserId: v || null })}
+                        aria-label={`${r.code} lead`}
+                        size="sm"
+                        className="w-auto max-w-[200px]"
+                        options={[
+                          { value: "", label: "No lead" },
+                          ...people.map((p) => ({ value: p.userId, label: p.name })),
+                          ...(r.leadUserId && !people.some((p) => p.userId === r.leadUserId) ? [{ value: r.leadUserId, label: r.leadName ?? "Lead" }] : []),
+                        ]}
+                      />
                     ) : (
                       <span className="text-[12px] text-[var(--ink3)]">
                         Lead <b className="text-[var(--qink)]">{r.leadName ?? "—"}</b>

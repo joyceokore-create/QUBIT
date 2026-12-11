@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 import { Banner } from "@/components/ui/panel";
 import { readApiError, type FieldErrors } from "@/lib/form-errors";
 import { NewOrgUnitFormSchema } from "@/lib/org-unit-schema";
-import { CARD_GLASS as CARD, CARD_BG, INPUT, PRIMARY, SECONDARY, THEAD, TROW } from "@/lib/surface";
+import { CARD_GLASS as CARD, CARD_BG, INPUT, PRIMARY, SECONDARY, THEAD, TROW, TROW_HOVER } from "@/lib/surface";
 
 /**
  * docs/38 — markets (= subsidiaries): code (immutable — projects, reports and the
@@ -139,10 +139,10 @@ export function OrgUnitsPanel({ initial }: { initial: Unit[] }) {
         </thead>
         <tbody>
           {rows.map((u) => (
-            <tr key={u.id} className={cn(TROW, "transition-colors hover:[&>td]:bg-[var(--ds-surface2)]")}>
-              <td className="font-mono text-[11.5px] font-semibold text-[var(--ds-ink)]">{u.code}</td>
+            <tr key={u.id} className={cn(TROW, TROW_HOVER)}>
+              <td className="font-mono text-[11.5px] font-semibold whitespace-nowrap text-[var(--ds-ink)]">{u.code}</td>
               <td>
-                <input defaultValue={u.name} maxLength={80} aria-label={`${u.code} name`} onBlur={(e) => {
+                <input placeholder="Market name" defaultValue={u.name} maxLength={80} aria-label={`${u.code} name`} onBlur={(e) => {
                   const v = e.target.value.trim();
                   if (v === u.name) return;
                   if (v.length < 2) {
@@ -153,7 +153,7 @@ export function OrgUnitsPanel({ initial }: { initial: Unit[] }) {
                 }} className={`${INPUT} h-8 w-full max-w-[280px]`} />
               </td>
               <td>
-                <input defaultValue={u.flag ?? ""} maxLength={8} aria-label={`${u.code} flag`} onBlur={(e) => e.target.value.trim() !== (u.flag ?? "") && void patch(u.id, { flag: e.target.value.trim() || null })} className={`${INPUT} h-8 w-[72px]`} />
+                <input placeholder="🇰🇪" defaultValue={u.flag ?? ""} maxLength={8} aria-label={`${u.code} flag`} onBlur={(e) => e.target.value.trim() !== (u.flag ?? "") && void patch(u.id, { flag: e.target.value.trim() || null })} className={`${INPUT} h-8 w-[72px]`} />
               </td>
               <td className="text-right tabular-nums text-[var(--ds-ink2)]">{u.projects}</td>
             </tr>

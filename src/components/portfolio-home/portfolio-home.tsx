@@ -31,8 +31,9 @@ import {
 } from "@/lib/portfolio-home";
 import { GATE_KEYS, stageOf } from "@/lib/cockpit-gates";
 import { dueChip } from "@/lib/decisions";
-import { FOCUS, PRIMARY, SECONDARY, TAB, TAB_ACTIVE_ON_CARD, TAB_COUNT, TABS_ROW, THEAD, TROW } from "@/lib/surface";
+import { FOCUS, PRIMARY, SECONDARY, TAB, TAB_ACTIVE_ON_CARD, TAB_COUNT, TABS_ROW, THEAD, TROW, TROW_HOVER } from "@/lib/surface";
 import { cn } from "@/lib/utils";
+import { RowOpenCell, RowOpenHead } from "@/components/list/row-open";
 
 /**
  * UX10 + UX fidelity Tier 1 — Executive › Portfolio Home, built to design spec v2 (docs/08).
@@ -270,11 +271,12 @@ function PortfolioTable({ rows, onOpen }: { rows: PortfolioRow[]; onOpen: (id: s
           <th scope="col">Stage</th>
           <th scope="col">Health</th>
           <th scope="col">The One Thing to Know</th>
+          <RowOpenHead />
         </tr>
       </thead>
       <tbody>
         {rows.map((r) => (
-          <tr key={r.id} onClick={() => onOpen(r.id)} className={cn(TROW, "cursor-pointer hover:[&>td]:bg-[var(--ds-surface2)]")}>
+          <tr key={r.id} onClick={() => onOpen(r.id)} className={cn(TROW, TROW_HOVER, "cursor-pointer")}>
             <td>
               <button
                 type="button"
@@ -297,6 +299,7 @@ function PortfolioTable({ rows, onOpen }: { rows: PortfolioRow[]; onOpen: (id: s
             <td>
               <OneThingText it={r.oneThing} className="line-clamp-2" />
             </td>
+            <RowOpenCell />
           </tr>
         ))}
       </tbody>

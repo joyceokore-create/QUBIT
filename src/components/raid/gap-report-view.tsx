@@ -15,7 +15,7 @@ const GAP_REASON_LABEL: Record<GapReason, string> = {
  */
 export function GapReportTable({ rows }: { rows: IssuePageRow[] }) {
   return (
-    <table className="w-full min-w-[820px] text-left text-[13px]">
+    <table className="w-full min-w-[820px] border-separate border-spacing-0 text-left text-[13px]">
       <thead className={RAID_THEAD}>
         <tr>
           <RaidTh className="pl-4">Issue</RaidTh>

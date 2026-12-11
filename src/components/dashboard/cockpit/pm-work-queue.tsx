@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { SelectField } from "@/components/ui/select-field";
 
 // The PM work queue (reference design): filterable merged action list. Serializable items
 // only — project-drawer opens bubble up to CockpitInteractive via [data-open] delegation.
@@ -38,14 +39,14 @@ export function PmWorkQueue({ items }: { items: PmQueueItem[] }) {
           <h2 className="text-[15px] font-semibold text-[var(--qink)]">Work Queue</h2>
           <span className="text-[12px] text-[var(--ink4)]">{items.length} items · merged across projects</span>
         </div>
-        <select
+        <SelectField
           aria-label="Filter queue"
+          size="sm"
+          className="w-auto"
           value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-          className="rounded-lg border border-[var(--hair)] bg-[var(--wash2)] px-2.5 py-1 text-[12.5px] text-[var(--qink)] outline-none"
-        >
-          {Object.entries(KIND_LABEL).map(([v, label]) => <option key={v} value={v}>{label}</option>)}
-        </select>
+          onValueChange={setFilter}
+          options={Object.entries(KIND_LABEL).map(([v, label]) => ({ value: v, label }))}
+        />
       </div>
 
       <div className="flex flex-col">

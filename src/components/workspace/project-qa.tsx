@@ -5,6 +5,7 @@ import { Loader2 } from "lucide-react";
 import { Panel, Banner } from "@/components/ui/panel";
 import { Chip, HealthPill } from "@/components/ui/status-pill";
 import { FIELD_TEXTAREA } from "@/components/ui/drawer";
+import { SelectField } from "@/components/ui/select-field";
 import { readApiError } from "@/lib/form-errors";
 import { monthLabel } from "@/lib/iso-month";
 import { PRIMARY, QUIET, SECONDARY } from "@/lib/surface";
@@ -86,13 +87,7 @@ export function ProjectQa({ projectId }: { projectId: string }) {
         <div className="flex items-center gap-2">
           {open > 0 && <Chip tone="bad">{open === 1 ? "1 difference with QA" : `${open} differences with QA`}</Chip>}
           {view.months.length > 1 && (
-            <select aria-label="QA month" value={view.month} onChange={(e) => void load(e.target.value)} className="rounded-[var(--ds-radius-control)] border border-[var(--ds-line)] bg-[var(--ds-card)] px-2 py-1 text-[12px]">
-              {view.months.map((m) => (
-                <option key={m} value={m}>
-                  {monthLabel(m)}
-                </option>
-              ))}
-            </select>
+            <SelectField aria-label="QA month" value={view.month} onValueChange={(v) => void load(v)} size="sm" className="w-auto" options={view.months.map((m) => ({ value: m, label: monthLabel(m) }))} />
           )}
         </div>
       }

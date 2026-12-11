@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Loader2, Upload } from "lucide-react";
 import { Drawer, DrawerFooter, DrawerFrame, DrawerHeader, DrawerSection, DrawerText, FieldError, FIELD_INPUT, Kv } from "@/components/ui/drawer";
 import { Banner } from "@/components/ui/panel";
+import { SelectField } from "@/components/ui/select-field";
 import { Chip, HealthPill } from "@/components/ui/status-pill";
 import { readApiError } from "@/lib/form-errors";
 import { monthLabel } from "@/lib/iso-month";
@@ -364,15 +365,17 @@ function QaUploadDrawer({ month, lumiReader, onClose, onConfirmed }: { month: st
               ))}
               <label className="flex items-center gap-2 text-[12px] text-[var(--ds-ink3)]">
                 Project
-                <select value={placed[p.page] ?? ""} onChange={(e) => setPlaced((x) => ({ ...x, [p.page]: e.target.value }))} className={cn(FIELD_INPUT, "w-auto py-1 text-[12px]")}>
-                  <option value="">Choose a project…</option>
-                  {preview.options.map((o) => (
-                    <option key={o.id} value={o.id}>
-                      {o.code} · {o.name}
-                    </option>
-                  ))}
-                  <option value={SKIP}>Leave out</option>
-                </select>
+                <SelectField
+                  size="sm"
+                  className="w-auto"
+                  value={placed[p.page] ?? ""}
+                  onValueChange={(v) => setPlaced((x) => ({ ...x, [p.page]: v }))}
+                  options={[
+                    { value: "", label: "Choose a project…" },
+                    ...preview.options.map((o) => ({ value: o.id, label: `${o.code} · ${o.name}` })),
+                    { value: SKIP, label: "Leave out" },
+                  ]}
+                />
                 {p.match.confidence === "suggested" && placed[p.page] === p.match.projectId && <Chip tone="warn">Suggested — check it</Chip>}
               </label>
             </li>

@@ -13,6 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { SelectField } from "@/components/ui/select-field";
 import {
   Dialog,
   DialogContent,
@@ -92,18 +93,7 @@ export function EditRiskDialog({ risk, users, open, onOpenChange }: EditRiskDial
           <div className="flex gap-3">
             <div className="flex flex-1 flex-col gap-1.5">
               <span className="text-sm font-medium text-ink-2">Status</span>
-              <Select value={status} onValueChange={(v) => setStatus(v ?? status)}>
-                <SelectTrigger className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {RISK_STATUSES.map((s) => (
-                    <SelectItem key={s} value={s}>
-                      {s}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <SelectField value={status} onValueChange={setStatus} options={RISK_STATUSES.map((s) => ({ value: s, label: s }))} />
             </div>
             <div className="flex flex-1 flex-col gap-1.5">
               <span className="text-sm font-medium text-ink-2">Owner</span>
@@ -130,33 +120,11 @@ export function EditRiskDialog({ risk, users, open, onOpenChange }: EditRiskDial
           <div className="flex gap-3">
             <div className="flex flex-1 flex-col gap-1.5">
               <span className="text-sm font-medium text-ink-2">Probability</span>
-              <Select value={probability} onValueChange={(v) => setProbability(v ?? probability)}>
-                <SelectTrigger className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {[1, 2, 3, 4, 5].map((n) => (
-                    <SelectItem key={n} value={String(n)}>
-                      {n}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <SelectField value={probability} onValueChange={setProbability} options={[1, 2, 3, 4, 5].map((n) => ({ value: String(n), label: String(n) }))} />
             </div>
             <div className="flex flex-1 flex-col gap-1.5">
               <span className="text-sm font-medium text-ink-2">Impact</span>
-              <Select value={impact} onValueChange={(v) => setImpact(v ?? impact)}>
-                <SelectTrigger className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {[1, 2, 3, 4, 5].map((n) => (
-                    <SelectItem key={n} value={String(n)}>
-                      {n}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <SelectField value={impact} onValueChange={setImpact} options={[1, 2, 3, 4, 5].map((n) => ({ value: String(n), label: String(n) }))} />
             </div>
           </div>
 
@@ -164,7 +132,7 @@ export function EditRiskDialog({ risk, users, open, onOpenChange }: EditRiskDial
             <label htmlFor="edit-risk-mitigation" className="text-sm font-medium text-ink-2">
               Mitigation
             </label>
-            <Input id="edit-risk-mitigation" value={mitigation} onChange={(e) => setMitigation(e.target.value)} />
+            <Input placeholder="What will reduce the risk" id="edit-risk-mitigation" value={mitigation} onChange={(e) => setMitigation(e.target.value)} />
           </div>
 
           <DialogFooter>

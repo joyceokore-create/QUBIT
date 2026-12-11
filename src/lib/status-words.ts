@@ -25,6 +25,37 @@ export function healthWord(value: string | null | undefined): string {
   return k ? HEALTH_WORD[k] : "Not rated";
 }
 
+export type StatusTone = "ok" | "warn" | "bad" | "info" | "muted";
+const HEALTH_STATUS_TONE: Record<HealthKey, StatusTone> = { ok: "ok", warn: "warn", bad: "bad" };
+
+/** A status word as a pill: its label and colour (docs/08 status mapping — On track green,
+ * At risk amber, Off track / Overdue red, Planning blue; finished green, in progress blue,
+ * blocked amber, not started / cancelled grey). Null when the value isn't a status word.
+ * Shared by the report PDFs (solid pills) and the in-app report preview (soft chips). */
+export function statusBadge(value: string): { word: string; tone: StatusTone } | null {
+  const k = healthKey(value);
+  if (k) return { word: HEALTH_WORD[k], tone: HEALTH_STATUS_TONE[k] };
+  switch (value) {
+    case "Completed":
+    case "Done":
+      return { word: value, tone: "ok" };
+    case "Planning":
+      return { word: "Planning", tone: "info" };
+    case "InProgress":
+    case "In progress":
+      return { word: "In progress", tone: "info" };
+    case "Blocked":
+      return { word: "Blocked", tone: "warn" };
+    case "NotStarted":
+    case "Not started":
+      return { word: "Not started", tone: "muted" };
+    case "Cancelled":
+      return { word: "Cancelled", tone: "muted" };
+    default:
+      return null;
+  }
+}
+
 export const STAGES = ["Intake", "Exploring", "Evaluating", "Approved", "Live"] as const;
 export type Stage = (typeof STAGES)[number];
 

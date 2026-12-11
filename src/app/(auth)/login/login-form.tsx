@@ -371,7 +371,7 @@ function OtpBoxes({ value, onChange, inputRef, binding }: { value: string; onCha
           );
         })}
       </div>
-      <input
+      <input placeholder="123456"
         ref={inputRef}
         id="totpCode"
         aria-invalid={binding?.["aria-invalid"]}

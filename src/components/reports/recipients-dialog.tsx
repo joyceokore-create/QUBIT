@@ -5,6 +5,7 @@ import { X } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/drawer-dialog";
 import { Field } from "@/components/ui/drawer";
 import { Banner } from "@/components/ui/panel";
+import { SelectField } from "@/components/ui/select-field";
 import { useFieldErrors } from "@/components/forms/use-field-errors";
 import { readApiError } from "@/lib/form-errors";
 import { RecipientsFormSchema } from "@/lib/recipient-schema";
@@ -124,14 +125,16 @@ export function RecipientsDialog({ open, onOpenChange, onChange }: { open: boole
         >
           <Field label="Add a Person" htmlFor={fe.idOf("userId")} error={fe.errors.userId}>
           <div className="flex gap-2">
-            <select {...fe.bind("userId")} value={pick} onChange={(e) => setPick(e.target.value)} className={`${INPUT} min-w-0 flex-1`}>
-              <option value="">{candidates.length ? "Choose from the executive seats…" : "Everyone eligible is already listed"}</option>
-              {candidates.map((c) => (
-                <option key={c.userId} value={c.userId}>
-                  {c.name} · {c.roles.join(", ")}
-                </option>
-              ))}
-            </select>
+            <SelectField
+              {...fe.bind("userId")}
+              value={pick}
+              onValueChange={setPick}
+              className="min-w-0 flex-1"
+              options={[
+                { value: "", label: candidates.length ? "Choose from the executive seats…" : "Everyone eligible is already listed" },
+                ...candidates.map((c) => ({ value: c.userId, label: `${c.name} · ${c.roles.join(", ")}` })),
+              ]}
+            />
             <button type="submit" disabled={busy} className={SECONDARY}>
               Add
             </button>

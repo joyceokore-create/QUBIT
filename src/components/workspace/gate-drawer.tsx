@@ -297,7 +297,7 @@ function GateBody({ projectId, gate, onClose, onSaved, onReview }: { projectId: 
                 This gate is not satisfied yet{unmet.length ? `: ${unmet.map((u) => u.label).join("; ")}` : ""}. You can close it anyway with a reason; the reason is recorded.
               </Banner>
               <Field label="Why Close It Anyway" htmlFor={fe.idOf("overrideReason")} error={fe.errors.overrideReason} hint="At least 5 characters. The Head sees this.">
-                <textarea {...fe.bind("overrideReason")} value={reason} onChange={(e) => setReason(e.target.value)} rows={2} placeholder="For example: the client signed off by email" className={FIELD_TEXTAREA} />
+                <textarea {...fe.bind("overrideReason")} value={reason} onChange={(e) => setReason(e.target.value)} rows={2} placeholder="e.g. the client signed off by email" className={FIELD_TEXTAREA} />
               </Field>
             </>
           )}

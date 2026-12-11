@@ -2,7 +2,8 @@
 
 import { useMemo } from "react";
 import Link from "next/link";
-import { ChevronRight, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
+import { RowOpenCell, RowOpenHead } from "@/components/list/row-open";
 import { usePanel } from "@/components/panels/panel-context";
 import { ExportButton } from "@/components/export-button";
 import { Button } from "@/components/ui/button";
@@ -13,7 +14,7 @@ import { ListEmpty, TableCard, TableFooter } from "@/components/list/table-foote
 import { useListUrl } from "@/components/list/use-list-url";
 import { matchesSearch, paginate } from "@/lib/list-state";
 import { COCKPIT_PHASES } from "@/lib/cockpit-gates";
-import { RAG_TOKEN, THEAD, TROW } from "@/lib/surface";
+import { RAG_TOKEN, THEAD, TROW, TROW_HOVER } from "@/lib/surface";
 import { cn } from "@/lib/utils";
 import { healthWord } from "@/lib/status-words";
 import { TabStrip } from "@/components/ui/tab-strip";
@@ -200,7 +201,7 @@ function ProjectsListView({ projects, canCreate }: { projects: ProjectRow[]; can
                 <th scope="col">Status</th>
                 <th scope="col">Check-In</th>
                 <th scope="col" className="text-right">Team</th>
-                <th scope="col" className="w-8"><span className="sr-only">Open</span></th>
+                <RowOpenHead />
               </tr>
             </thead>
             <tbody>
@@ -210,9 +211,9 @@ function ProjectsListView({ projects, canCreate }: { projects: ProjectRow[]; can
                   <tr
                     key={p.id}
                     onClick={() => openProject(p.id)}
-                    className={cn(TROW, "cursor-pointer transition-colors hover:bg-[var(--ds-surface2)]")}
+                    className={cn(TROW, TROW_HOVER, "cursor-pointer")}
                   >
-                    <td className="font-mono text-[11.5px] text-[var(--ds-ink3)]">{p.code}</td>
+                    <td className="font-mono text-[11.5px] whitespace-nowrap text-[var(--ds-ink3)]">{p.code}</td>
                     <td className="max-w-[320px]">
                       <button
                         type="button"
@@ -254,9 +255,7 @@ function ProjectsListView({ projects, canCreate }: { projects: ProjectRow[]; can
                       )}
                     </td>
                     <td className="text-right tabular-nums text-[var(--ds-ink2)]">{p.memberCount}</td>
-                    <td>
-                      <ChevronRight className="size-4 text-[var(--ds-ink3)]" aria-hidden />
-                    </td>
+                    <RowOpenCell />
                   </tr>
                 );
               })}

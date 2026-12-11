@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { DialogTrigger } from "@/components/ui/drawer-dialog";
 import { Input } from "@/components/ui/input";
 import { FieldError } from "@/components/ui/drawer";
+import { SelectField } from "@/components/ui/select-field";
 import { useFieldErrors } from "@/components/forms/use-field-errors";
 import { AssignMembersFormSchema } from "@/lib/assign-members-schema";
 import { assignmentWarnings } from "@/lib/capacity";
@@ -275,15 +276,11 @@ export function AssignMembersDialog({
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
             <span className={LABEL}>Default role hat · drives board lens & report routing</span>
-            <select value={role} onChange={(e) => setRole(e.target.value)} className="mt-1.5 h-9 w-full rounded-lg border border-input bg-background px-3 text-sm">
-              {PROJECT_ROLES.map((r) => (
-                <option key={r}>{r}</option>
-              ))}
-            </select>
+            <SelectField value={role} onValueChange={setRole} className="mt-1.5" options={PROJECT_ROLES.map((r) => ({ value: r, label: r }))} />
           </div>
           <div>
             <span className={LABEL}>Default allocation %</span>
-            <Input
+            <Input placeholder="e.g. 50"
               type="number"
               min={1}
               max={100}
@@ -321,17 +318,14 @@ export function AssignMembersDialog({
                     <span className="min-w-0 truncate text-[12.5px] font-medium text-[var(--qink)]" title={c.name}>
                       {c.name}
                     </span>
-                    <select
+                    <SelectField
                       value={v.role}
-                      onChange={(e) => setRowField(c.userId, { role: e.target.value })}
+                      onValueChange={(val) => setRowField(c.userId, { role: val })}
                       aria-label={`Role for ${c.name}`}
-                      className={`${ROW_FIELD} w-full`}
-                    >
-                      {PROJECT_ROLES.map((r) => (
-                        <option key={r}>{r}</option>
-                      ))}
-                    </select>
-                    <input
+                      size="sm"
+                      options={PROJECT_ROLES.map((r) => ({ value: r, label: r }))}
+                    />
+                    <input placeholder="50"
                       type="number"
                       min={1}
                       max={100}

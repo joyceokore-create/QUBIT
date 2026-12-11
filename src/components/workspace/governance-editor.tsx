@@ -105,6 +105,7 @@ export function GovernanceEditor({
       <div className="flex flex-wrap items-center gap-2">
         <Select
           value={stage}
+          items={STAGES.map((s) => ({ value: s, label: s }))}
           onValueChange={(v) => {
             if (!v || v === stage) return;
             const prev = stage;
@@ -124,6 +125,7 @@ export function GovernanceEditor({
         </Select>
         <Select
           value={prio}
+          items={PRIORITIES.map((p) => ({ value: p, label: p }))}
           onValueChange={(v) => {
             if (!v || v === prio) return;
             const prev = prio;
@@ -140,6 +142,7 @@ export function GovernanceEditor({
         {portfolios.length > 0 && (
           <Select
             value={pf}
+            items={portfolios.map((p) => ({ value: p.id, label: p.name }))}
             onValueChange={(v) => {
               if (!v || v === pf) return;
               const prev = pf;
@@ -203,7 +206,14 @@ export function GovernanceEditor({
       {shape && (
         <div className="flex flex-wrap items-center gap-2 border-t border-[var(--hair2)] pt-2">
           <span className="text-[10.5px] font-semibold uppercase tracking-[.8px] text-[var(--ink5)]">Shape</span>
-          <Select value={shape.pmScope} onValueChange={(v) => v && void patch({ pmScope: v })}>
+          <Select
+            value={shape.pmScope}
+            onValueChange={(v) => v && void patch({ pmScope: v })}
+            items={[
+              { value: "product", label: "One PM for the product" },
+              { value: "instance", label: "A lead per market" },
+            ]}
+          >
             <SelectTrigger className="h-7 w-[150px] text-[11px]" aria-label="PM scope"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="product">One PM for the product</SelectItem>
@@ -217,7 +227,7 @@ export function GovernanceEditor({
           <div className="flex flex-col gap-1">
             <label className="flex items-center gap-1.5 text-[11px] text-[var(--ink3)]">
               Modules are called
-              <input
+              <input placeholder="e.g. Channels"
                 {...fe.bind("moduleLabel")}
                 value={modLabel}
                 onChange={(e) => setModLabel(e.target.value)}

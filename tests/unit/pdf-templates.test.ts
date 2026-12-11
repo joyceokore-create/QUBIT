@@ -55,7 +55,14 @@ describe("project one-pagers", () => {
     expect(html).toContain('<svg id="Layer_1"');
     expect(html).toContain("#1B7A3E"); // the tenant's brand rule, not a hardcoded red
     expect(html).not.toMatch(NETWORK);
-    expect(html).toContain("Confidential — for Demo Org B internal use.");
+    // The classification sits in the grey details line under the header (no separate notice).
+    expect(html).toContain("Classification: Internal and Confidential");
+    expect(html).not.toContain("Report Date");
+    // …and leads the footer, which Chromium repeats on every page.
+    expect(spec.footerTemplate).toContain("Internal and Confidential · ");
+    // The footer's style attribute stays intact (the font list once closed it early, so the
+    // footer lost its 8px size and printed unreadably small).
+    expect(spec.footerTemplate).toMatch(/^<div style="[^"]*font-size:8px;[^"]*">/);
     // D14: the Build-only one-pager is A4 portrait; the page chip comes from Chromium's footer.
     expect(spec).toMatchObject({ format: "A4", landscape: false });
     expect(spec.footerTemplate).toContain('class="pageNumber"');
@@ -139,6 +146,15 @@ describe("portfolio digest", () => {
     expect(spec.footerTemplate).toContain('class="totalPages"');
     expect(spec.margin?.bottom).toBe("16mm");
     expect(filenameStem).toBe("qubit-rollup-2026-W41");
+  });
+
+  it("shows each Status as a solid GREEN / AMBER / RED pill and shows the RAG key in QUBIT's meanings", () => {
+    const { html } = renderDigest(digest("Approved"));
+    expect(html).toMatch(/<span class="rag rag-(ok|warn|bad|muted)">(GREEN|AMBER|RED|NOT RATED)<\/span>/);
+    expect(html).toContain("RAG key:");
+    expect(html).toContain("Amber (at risk)");
+    expect(html).toContain("Red (off track)");
+    expect(html).toContain('<span class="m">'); // bold project and stage names
   });
 
   it("watermarks a draft", () => {

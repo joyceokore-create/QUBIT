@@ -42,6 +42,7 @@ import {
 } from "@/lib/approvals";
 import { FIELD_INVALID, FOCUS, PRIMARY, SECONDARY, TAB, TAB_ACTIVE, TAB_COUNT, TABS_ROW } from "@/lib/surface";
 import { cn } from "@/lib/utils";
+import { SelectField } from "@/components/ui/select-field";
 
 /**
  * UX8 — Approvals v1 (UX plan D5). One list of ideas and staffing requests waiting for this
@@ -455,21 +456,14 @@ function TriageDrawer({ idea, projects, tz, now, onDone }: { idea: ApprovalIdea;
           {mode === "park" && (
             <div className="flex flex-col gap-1.5">
               <label htmlFor={fe.idOf("reason")} className="text-[13px] font-semibold text-[var(--qink)]">Why is it parked?</label>
-              <textarea {...fe.bind("reason")} rows={3} maxLength={1000} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="For example: good idea, wrong quarter. Revisit after the migration." className={cn(FIELD, "py-2")} />
+              <textarea {...fe.bind("reason")} rows={3} maxLength={1000} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. good idea, wrong quarter. Revisit after the migration." className={cn(FIELD, "py-2")} />
               {fe.errors.reason ? <FieldError id={`${fe.idOf("reason")}-error`}>{fe.errors.reason}</FieldError> : <span className="text-[12px] text-[var(--ink3)]">The submitter is told why. At least 5 characters.</span>}
             </div>
           )}
           {mode === "merge" && (
             <div className="flex flex-col gap-1.5">
               <label htmlFor={fe.idOf("projectId")} className="text-[13px] font-semibold text-[var(--qink)]">Merge into which project?</label>
-              <select {...fe.bind("projectId")} value={target} onChange={(e) => setTarget(e.target.value)} className={cn(FIELD, "h-[var(--control-h)]")}>
-                <option value="">Choose a project</option>
-                {projects.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.code} · {p.name}
-                  </option>
-                ))}
-              </select>
+              <SelectField {...fe.bind("projectId")} value={target} onValueChange={setTarget} options={[{ value: "", label: "Choose a project" }, ...projects.map((p) => ({ value: p.id, label: `${p.code} · ${p.name}` }))]} />
               {fe.errors.projectId ? <FieldError id={`${fe.idOf("projectId")}-error`}>{fe.errors.projectId}</FieldError> : <span className="text-[12px] text-[var(--ink3)]">The idea is kept on that project&apos;s record. Active projects only.</span>}
             </div>
           )}
@@ -627,7 +621,7 @@ function ReviewDrawer({ req, tz, now, onDone }: { req: ApprovalStaffing; tz: str
           ) : (
             <div className="flex flex-col gap-1.5">
               <label htmlFor={fe.idOf("reason")} className="text-[13px] font-semibold text-[var(--qink)]">Why is it declined?</label>
-              <textarea {...fe.bind("reason")} rows={3} maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="For example: no testers free until next quarter." className={cn(FIELD, "py-2")} />
+              <textarea {...fe.bind("reason")} rows={3} maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. no testers free until next quarter." className={cn(FIELD, "py-2")} />
               {fe.errors.reason ? <FieldError id={`${fe.idOf("reason")}-error`}>{fe.errors.reason}</FieldError> : <span className="text-[12px] text-[var(--ink3)]">{req.personName} is told why. Up to 300 characters.</span>}
             </div>
           )}

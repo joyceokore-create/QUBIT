@@ -69,11 +69,11 @@ export function TeamsPanel({ initial }: { initial: TeamsStatusJson }) {
         >
           <div className="md:col-span-2">
             <Field label="Channel webhook URL" htmlFor="teams-url" hint="In Teams: the channel's Workflows → “Post to a channel when a webhook request is received”. Stored encrypted; never shown again.">
-              <input id="teams-url" type="password" className={INPUT} value={form.webhookUrl} onChange={(e) => setForm({ ...form, webhookUrl: e.target.value })} autoComplete="off" />
+              <input placeholder={"Paste the channel's webhook URL"} id="teams-url" type="password" className={INPUT} value={form.webhookUrl} onChange={(e) => setForm({ ...form, webhookUrl: e.target.value })} autoComplete="off" />
             </Field>
           </div>
           <Field label="Channel name" htmlFor="teams-channel" hint="For your reference, e.g. PMO › Weekly">
-            <input id="teams-channel" className={INPUT} value={form.channel} maxLength={80} onChange={(e) => setForm({ ...form, channel: e.target.value })} autoComplete="off" />
+            <input placeholder="e.g. PMO Updates" id="teams-channel" className={INPUT} value={form.channel} maxLength={80} onChange={(e) => setForm({ ...form, channel: e.target.value })} autoComplete="off" />
           </Field>
           <div className="md:col-span-3">
             <button type="submit" className={PRIMARY} disabled={busy !== null || !form.webhookUrl.trim()}>

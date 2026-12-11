@@ -13,7 +13,7 @@ import { Banner, Columns, Foot, ListRow, Panel, PanelList, PanelRow } from "@/co
 import { useFieldErrors } from "@/components/forms/use-field-errors";
 import { GrantAccessFormSchema } from "@/lib/grant-access-schema";
 import { readApiError } from "@/lib/form-errors";
-import { Choice, Drawer, DrawerFooter, DrawerFrame, DrawerHeader, DrawerSection, DrawerText, Field, FIELD_INPUT, FIELD_TEXTAREA, Kv } from "@/components/ui/drawer";
+import { Choice, Drawer, DrawerFooter, DrawerFrame, DrawerHeader, DrawerSection, DrawerText, Field, FIELD_TEXTAREA, Kv } from "@/components/ui/drawer";
 import { PageHeader } from "@/components/list/page-header";
 import { useListUrl } from "@/components/list/use-list-url";
 import { formatDate, formatDayMonth } from "@/lib/dates";
@@ -38,6 +38,7 @@ import {
 } from "@/lib/admin-home";
 import { COMPACT, FOCUS, PRIMARY, SECONDARY, TAB, TAB_ACTIVE_ON_CARD, TAB_COUNT, TABS_ROW } from "@/lib/surface";
 import { cn } from "@/lib/utils";
+import { SelectField } from "@/components/ui/select-field";
 
 /**
  * UX11 + UX fidelity F1 — Super Admin › Admin home, built to design spec v2 (docs/08). Brief →
@@ -473,38 +474,18 @@ function ReviewBody({ r, grant, tz, now, onClose }: { r: AdminRequestRow; grant:
       <DrawerSection title="Grant Access">
         <div className="flex flex-col gap-3">
           <Field label="Role" htmlFor={fe.idOf("role")} error={fe.errors.role} hint={tiers.find((t) => t.key === role)?.desc}>
-            <select {...fe.bind("role")} value={role} onChange={(e) => setRole(e.target.value)} className={FIELD_INPUT}>
-              {tiers.map((t) => (
-                <option key={t.key} value={t.key}>
-                  {t.label}
-                </option>
-              ))}
-            </select>
+            <SelectField {...fe.bind("role")} value={role} onValueChange={setRole} options={tiers.map((t) => ({ value: t.key, label: t.label }))} />
           </Field>
           <Field label="Team (Optional)">
-            <select value={teamId} onChange={(e) => setTeamId(e.target.value)} className={FIELD_INPUT}>
-              <option value="">No team</option>
-              {grant.teams.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name}
-                </option>
-              ))}
-            </select>
+            <SelectField value={teamId} onValueChange={setTeamId} options={[{ value: "", label: "No team" }, ...grant.teams.map((t) => ({ value: t.id, label: t.name }))]} />
           </Field>
           <Field label="Department">
-            <select value={departmentId} onChange={(e) => setDepartmentId(e.target.value)} className={FIELD_INPUT}>
-              <option value="">No department yet</option>
-              {grant.departments.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.name}
-                </option>
-              ))}
-            </select>
+            <SelectField value={departmentId} onValueChange={setDepartmentId} options={[{ value: "", label: "No department yet" }, ...grant.departments.map((d) => ({ value: d.id, label: d.name }))]} />
           </Field>
         </div>
       </DrawerSection>
       <Field label={`Message to ${r.fullName.split(/\s+/)[0]} (Optional)`} htmlFor={fe.idOf("message")} error={fe.errors.message} hint="Added to the invite email. Not stored.">
-        <textarea {...fe.bind("message")} value={message} onChange={(e) => setMessage(e.target.value)} rows={2} placeholder="For example: Welcome to the Payments squad" className={FIELD_TEXTAREA} />
+        <textarea {...fe.bind("message")} value={message} onChange={(e) => setMessage(e.target.value)} rows={2} placeholder="e.g. Welcome to the Payments squad" className={FIELD_TEXTAREA} />
       </Field>
       <Banner>{needsHeadApproval(role) ? "Project Manager and Head roles need a Head to approve first. That approval step isn't in QUBIT yet, so check with the Head before you approve." : "Member access can be approved now. Project Manager and Head roles need a Head to approve first."}</Banner>
     </DrawerFrame>
