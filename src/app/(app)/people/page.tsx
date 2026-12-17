@@ -10,6 +10,7 @@ import { PageHeader } from "@/components/list/page-header";
 import { TabStrip } from "@/components/ui/tab-strip";
 import { PeopleDirectory } from "@/components/people/people-directory";
 import { RecordLeaveDialog } from "@/components/people/record-leave-dialog";
+import { ImportLeaveDialog } from "@/components/people/import-leave-dialog";
 import { StaffingClient } from "../staffing/staffing-client";
 
 type TabKey = "directory" | "requests";
@@ -72,6 +73,7 @@ export default async function PeoplePage({
           tab === "directory" && (
             <>
               {canRecordLeave && <RecordLeaveDialog people={leavePeople} />}
+              {canRecordLeave && <ImportLeaveDialog />}
               <ExportButton href="/api/export?kind=allocations" />
             </>
           )

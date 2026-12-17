@@ -39,6 +39,7 @@ cat >> /tmp/qubit-jobs <<'CRON'
 */30 7-19 * * 1-5 cd $DEST && ./scripts/run-cron-job.sh youtrack-sync  # qubit-job board mirror
 15 2 * * * cd $DEST && ./scripts/run-cron-job.sh access-request-retention  # qubit-job decided access requests
 25 2 * * * cd $DEST && ./scripts/run-cron-job.sh status-upload-retention  # qubit-job unapplied status-report previews
+0 12 * * 1-5 cd $DEST && ./scripts/run-cron-job.sh teams-flag-digest  # qubit-job PMO flag digest (off unless switched on)
 CRON
 crontab /tmp/qubit-jobs
 rm -f /tmp/qubit-jobs

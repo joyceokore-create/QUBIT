@@ -7,6 +7,7 @@ import { withTenant, type TenantContext } from "@/lib/tenant";
 import { appBaseUrl } from "@/server/assistant/lumi-config";
 import { IntegrationError } from "@/server/integrations/youtrack";
 import type { Rag } from "@/server/health";
+import { flagDigestCard, type DigestFlag } from "@/lib/teams-digest";
 
 /**
  * Configs › Integrations › Microsoft Teams: one channel webhook per tenant (a Teams
@@ -18,11 +19,46 @@ import type { Rag } from "@/server/health";
  * and never returned — only its host. It must be https on Microsoft's webhook hosts (no
  * redirects followed), so the server can't be pointed elsewhere. The card carries the
  * Head's summary, the status spread and a link — no PM names, no project lines.
+ *
+ * Optionally (config.flagDigest, off until someone with integrations:manage switches it on)
+ * the teams-flag-digest job posts the 12:00 flag digest there on weekdays: project names
+ * and counts, never people.
  */
 
 const PROVIDER = "teams";
 const TIMEOUT_MS = 15_000;
 const ALLOWED_HOSTS = [/\.webhook\.office\.com$/i, /\.logic\.azure\.com$/i, /\.api\.powerplatform\.com$/i, /\.powerautomate\.com$/i];
+
+/** Switch the weekday 12:00 flag digest on or off for the connected channel. */
+export async function setTeamsFlagDigest(ctx: TenantContext, on: boolean): Promise<TeamsStatus> {
+  assertCanManage(ctx);
+  const row = await readRow(ctx);
+  if (!row) throw new IntegrationError("Connect a Teams channel first.", "NOT_CONNECTED");
+  await withTenant(ctx, async (tx) => {
+    await tx.tenantIntegration.update({ where: { id: row.id }, data: { config: { ...((row.config as TeamsConfig | null) ?? {}), flagDigest: on } } });
+    await audit(tx, ctx, { action: "update", entityType: "tenant_integration", entityId: PROVIDER, after: { flagDigest: on } });
+  });
+  return getTeamsStatus(ctx);
+}
+
+/**
+ * The teams-flag-digest job's post (machine actor). Skips quietly when no channel is
+ * connected or the digest is off; records the outcome on the integration like a roll-up post.
+ */
+export async function postFlagDigest(
+  ctx: Pick<TenantContext, "tenantId" | "userId">,
+  input: { tenantName: string; dateLabel: string; flags: DigestFlag[] },
+): Promise<{ posted: boolean; reason?: string; error?: string }> {
+  const row = await withTenant(ctx, (tx) => tx.tenantIntegration.findUnique({ where: { tenantId_provider: { tenantId: ctx.tenantId, provider: PROVIDER } } }));
+  if (!row) return { posted: false, reason: "Teams isn't connected" };
+  if ((row.config as TeamsConfig | null)?.flagDigest !== true) return { posted: false, reason: "flag digest is off" };
+  const error = await postCard(decryptSecret(row.secret), flagDigestCard({ ...input, link: `${appBaseUrl()}/` }));
+  await withTenant(ctx, async (tx) => {
+    await tx.tenantIntegration.update({ where: { id: row.id }, data: error ? { status: "error", lastError: error } : { status: "connected", lastError: null, lastCheckedAt: new Date() } });
+    await audit(tx, ctx, { action: "update", entityType: "tenant_integration", entityId: PROVIDER, after: { flagDigest: error ? "failed" : "posted", flags: input.flags.length } });
+  });
+  return error ? { posted: false, error } : { posted: true };
+}
 
 export function isTeamsWebhookUrl(raw: string): boolean {
   let u: URL;
@@ -49,6 +85,13 @@ export interface TeamsStatus {
   channel: string | null;
   lastPostedAt: string | null;
   lastError: string | null;
+  /** The weekday 12:00 flag digest is posted to the channel. */
+  flagDigest: boolean;
+}
+
+interface TeamsConfig {
+  channel?: string | null;
+  flagDigest?: boolean;
 }
 
 function assertCanManage(ctx: TenantContext): void {
@@ -70,9 +113,10 @@ export async function getTeamsStatus(ctx: TenantContext): Promise<TeamsStatus> {
   return {
     connected: Boolean(row),
     host: row?.baseUrl ?? null,
-    channel: (row?.config as { channel?: string } | null)?.channel ?? null,
+    channel: (row?.config as TeamsConfig | null)?.channel ?? null,
     lastPostedAt: row?.lastCheckedAt?.toISOString() ?? null,
     lastError: row?.lastError ?? null,
+    flagDigest: (row?.config as TeamsConfig | null)?.flagDigest === true,
   };
 }
 
@@ -101,8 +145,10 @@ export async function connectTeams(ctx: TenantContext, raw: z.input<typeof Teams
   const err = await postCard(input.webhookUrl, adaptive([{ type: "TextBlock", text: "QUBIT is connected to this channel. The weekly portfolio summary will be posted here when the Head approves it.", wrap: true }]));
   if (err) throw new IntegrationError(`The test message didn't go through: ${err}`, "TEST_FAILED");
   const host = `https://${new URL(input.webhookUrl).hostname}`;
+  // A reconnect (new webhook URL) keeps the digest setting.
+  const flagDigest = ((await readRow(ctx))?.config as TeamsConfig | null)?.flagDigest === true;
   await withTenant(ctx, async (tx) => {
-    const data = { baseUrl: host, secret: encryptSecret(input.webhookUrl), tokenLast4: input.webhookUrl.slice(-4), status: "connected", lastCheckedAt: new Date(), lastError: null, config: { channel: input.channel || null } };
+    const data = { baseUrl: host, secret: encryptSecret(input.webhookUrl), tokenLast4: input.webhookUrl.slice(-4), status: "connected", lastCheckedAt: new Date(), lastError: null, config: { channel: input.channel || null, flagDigest } };
     await tx.tenantIntegration.upsert({ where: { tenantId_provider: { tenantId: ctx.tenantId, provider: PROVIDER } }, create: { tenantId: ctx.tenantId, provider: PROVIDER, ...data }, update: data });
     await audit(tx, ctx, { action: "update", entityType: "tenant_integration", entityId: PROVIDER, after: { connected: true, host, channel: input.channel || null } });
   });

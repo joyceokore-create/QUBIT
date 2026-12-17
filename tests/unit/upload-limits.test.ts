@@ -5,7 +5,7 @@
 import { deflateRawSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import { readZip, ZipError, ENTRY_MAX_BYTES } from "@/lib/zip-read";
-import { BodyTooLargeError, readFormDataCapped } from "@/lib/body-limit";
+import { BodyTooLargeError, readFormDataCapped, readTextCapped } from "@/lib/body-limit";
 import { extractStatusReport, ParseError } from "@/server/status-report/parse";
 
 /** A one-or-more-entry deflate ZIP whose headers may declare a FALSE uncompressed size. */
@@ -110,5 +110,21 @@ describe("capped multipart body", () => {
   it("answers null for a body that isn't multipart", async () => {
     const req = new Request("http://local/upload", { method: "POST", body: "plain", headers: { "content-type": "text/plain" } });
     expect(await readFormDataCapped(req, 10_000)).toBeNull();
+  });
+});
+
+describe("capped text body (the leave CSV)", () => {
+  const csv = (text: string) => new Request("http://local/absences/import", { method: "POST", body: text, headers: { "content-type": "text/csv" } });
+
+  it("reads a body under the cap as text", async () => {
+    expect(await readTextCapped(csv("a@example.invalid,Leave,2026-12-24,2026-12-31"), 10_000)).toBe("a@example.invalid,Leave,2026-12-24,2026-12-31");
+  });
+
+  it("refuses a body over the cap", async () => {
+    await expect(readTextCapped(csv("x".repeat(20_000)), 10_000)).rejects.toBeInstanceOf(BodyTooLargeError);
+  });
+
+  it("answers an empty string when there is no body", async () => {
+    expect(await readTextCapped(new Request("http://local/absences/import", { method: "POST" }), 10_000)).toBe("");
   });
 });

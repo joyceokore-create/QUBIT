@@ -69,7 +69,7 @@ rsync -az --delete \
   --exclude 'screenshots ui' \
   --exclude 'design_handoff_qubit_ai_command_center*' \
   --exclude 'qubit-clickup-transformation-docs' \
-  --exclude 'import' \
+  --exclude '/import' \
   --exclude '.claude' \
   --exclude 'tsconfig.tsbuildinfo' \
   "$PROJECT_DIR"/ "$BOX:$DEST"/
@@ -77,6 +77,8 @@ rsync -az --delete \
 # NOTE: --delete keeps the box in sync with local, but the excludes above (esp.
 # .env / .env.*) are PROTECTED — rsync will not delete excluded files on the box,
 # so the production .env and .env.production stay put.
+# '/import' is the top-level onboarding folder only (PII, never shipped). Unanchored, it also
+# skipped src/app/api/absences/import, so the leave import never reached the box.
 
 # ── 2. Build + (re)start on the box ────────────────────────────────────────────
 if [ "$DO_BUILD" -eq 1 ]; then

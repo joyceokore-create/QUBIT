@@ -6,8 +6,9 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { prisma } from "@/lib/db";
 import { withTenant, type TenantContext } from "@/lib/tenant";
-import { connectTeams, disconnectTeams, getTeamsStatus, postRollupToTeams, teamsConnected } from "@/server/integrations/teams";
+import { connectTeams, disconnectTeams, getTeamsStatus, postFlagDigest, postRollupToTeams, setTeamsFlagDigest, teamsConnected } from "@/server/integrations/teams";
 import { IntegrationError } from "@/server/integrations/youtrack";
+import { teamsFlagDigest } from "@/server/jobs/teams-digest";
 import { buildDigestDeckExport, ExportError } from "@/server/pdf/export";
 import { createUsers, cleanupFixtureUsers } from "./_users";
 
@@ -122,6 +123,37 @@ describe("summary delivery — Teams and PowerPoint", () => {
     const { deck, fileName } = await buildDigestDeckExport(head, { template: "digest", week: WEEK, columns: [] });
     expect(fileName).toBe(`qubit-rollup-${WEEK}.pptx`);
     expect(deck.subarray(0, 2).toString("latin1")).toBe("PK");
+  });
+
+  it("the midday flag digest is off until switched on, survives a reconnect, and names no people", async () => {
+    const machine = { tenantId: rbId, userId: "job:teams-flag-digest" };
+    const input = { tenantName: "Riverbank", dateLabel: "Thu 17 Dec", flags: [{ signal: "task_due", project: "Teams Red", level: 2 }, { signal: "blocker_open", project: "Teams Red", level: 0 }] };
+    let posts = stubTeams();
+    expect(await postFlagDigest(machine, input)).toEqual({ posted: false, reason: "flag digest is off" });
+    expect(posts).toHaveLength(0);
+    expect((await getTeamsStatus(head)).flagDigest).toBe(false);
+
+    await expect(setTeamsFlagDigest(pm, true)).rejects.toBeInstanceOf(IntegrationError);
+    expect((await setTeamsFlagDigest(head, true)).flagDigest).toBe(true);
+    posts = stubTeams();
+    await connectTeams(head, { webhookUrl: WEBHOOK, channel: "PMO" });
+    expect((await getTeamsStatus(head)).flagDigest).toBe(true);
+
+    posts = stubTeams();
+    expect(await postFlagDigest(machine, input)).toEqual({ posted: true });
+    expect(posts).toHaveLength(1);
+    expect(posts[0]!.redirect).toBe("error");
+    expect(posts[0]!.body).toContain("Teams Red");
+    expect(posts[0]!.body).toContain("1 reached the Heads");
+    expect(posts[0]!.body).not.toContain("Secret PM Name");
+  });
+
+  it("the teams-flag-digest job computes the flags live and posts one card", async () => {
+    const posts = stubTeams();
+    const out = await teamsFlagDigest.run({ tenantId: rbId, userId: "job:teams-flag-digest" }, { id: rbId, slug: "riverbank" });
+    expect(out).toMatchObject({ posted: true });
+    expect(posts).toHaveLength(1);
+    expect(posts[0]!.body).toContain("flags ·");
   });
 
   it("disconnect removes it", async () => {

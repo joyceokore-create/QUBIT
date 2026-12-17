@@ -18,7 +18,7 @@ import { ABSENCE_TYPES, type AbsenceType } from "@/server/absence";
  * and the whole leave-aware capacity stack (effectivePct, on-leave badges, assignment
  * warnings) shipped in M6-A, but nothing in the UI could WRITE an absence — the maths
  * ran over a table nobody could populate. This dialog is the manual entry path
- * (docs/16 §5, source=manual); imports/ERP stay server-side jobs.
+ * (docs/16 §5, source=manual); the HR CSV goes through ImportLeaveDialog.
  *
  * Fields mirror CreateAbsenceInput (src/server/absence.ts) exactly: userId, type
  * (Leave/Sick/Training/Other), startDate/endDate as ISO datetimes, optional note ≤300.

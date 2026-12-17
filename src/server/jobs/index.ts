@@ -8,6 +8,7 @@ import { dailyDigest } from "@/server/jobs/digest";
 import { youtrackSync } from "@/server/jobs/youtrack-sync";
 import { accessRequestRetention } from "@/server/jobs/access-request-retention";
 import { statusUploadRetention } from "@/server/jobs/status-upload-retention";
+import { teamsFlagDigest } from "@/server/jobs/teams-digest";
 import type { AnyJobDefinition, JobDefinition, JobRunResult } from "@/server/jobs/types";
 
 /**
@@ -30,7 +31,7 @@ const heartbeat: JobDefinition = {
 const REGISTRY = new Map<string, AnyJobDefinition>(
   [
     heartbeat, nightlySnapshot, fridayCheckinDrafts, fridayMemberDrafts, fridayReport,
-    nudgerJob, checkinChase, dailyDigest, youtrackSync, accessRequestRetention, statusUploadRetention,
+    nudgerJob, checkinChase, dailyDigest, youtrackSync, accessRequestRetention, statusUploadRetention, teamsFlagDigest,
   ].map((job) => [job.name, job as AnyJobDefinition]),
 );
 
